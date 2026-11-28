@@ -1,0 +1,1620 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gestión de Mantenimiento</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: panel de planta. Placa de cabecera con franja de seguridad, pestañas tipo placa de identificación
+   y secciones apiladas sobre papel milimetrado. */
+:root{
+  --bg:#E6EBEE; --grid-minor:rgba(38,72,94,.055); --grid-major:rgba(38,72,94,.10);
+  --surface:#F8FAFB; --surface-2:#EEF2F5; --sunken:#E2E8EC;
+  --ink:#13202A; --ink-2:#435461; --muted:#5F6E79; --line:#D2DBE1; --line-strong:#B3C0C9;
+  --plate:#1C2A34; --plate-ink:#EAF0F3; --plate-ink-2:#A9BAC5; --plate-stripe:#11181E;
+  --accent:#F2B200; --accent-ink:#1B1906; --accent-soft:rgba(242,178,0,.16);
+  --frame:#DAE3E9; --frame-grid:rgba(38,72,94,.09);
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#6250d6;
+  --z1:rgba(235,104,52,.10); --z2:rgba(27,175,122,.10); --z3:rgba(98,80,214,.10);
+  --good:#0ca30c; --warn:#fab219; --crit:#d03b3b;
+  --good-ink:#0A630A; --warn-ink:#7A5200; --crit-ink:#9E2626;
+  --good-bg:rgba(12,163,12,.12); --warn-bg:rgba(250,178,25,.20); --crit-bg:rgba(208,59,59,.12);
+  --chart-grid:#E0E6EA; --chart-axis:#C2CCD3;
+  --shadow:0 1px 0 rgba(10,30,45,.04), 0 10px 24px -18px rgba(10,30,45,.45);
+  --f-display:'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif;
+  --f-body:'Barlow','Segoe UI',system-ui,-apple-system,sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,'Cascadia Mono',Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E151A; --grid-minor:rgba(150,190,210,.04); --grid-major:rgba(150,190,210,.075);
+    --surface:#17212A; --surface-2:#1D2933; --sunken:#121A21;
+    --ink:#E6EDF1; --ink-2:#A9B8C2; --muted:#82929D; --line:#2A3945; --line-strong:#3B4D5A;
+    --plate:#16232C; --plate-ink:#EAF0F3; --plate-ink-2:#A9BAC5; --plate-stripe:#0B1115;
+    --accent-soft:rgba(242,178,0,.13);
+    --frame:#1D2B35; --frame-grid:rgba(150,190,210,.07);
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#9085e9;
+    --z1:rgba(217,89,38,.14); --z2:rgba(25,158,112,.14); --z3:rgba(144,133,233,.14);
+    --good-ink:#45CC45; --warn-ink:#FAB219; --crit-ink:#F08080;
+    --good-bg:rgba(12,163,12,.18); --warn-bg:rgba(250,178,25,.15); --crit-bg:rgba(208,59,59,.22);
+    --chart-grid:#24313B; --chart-axis:#3A4955;
+    --shadow:0 1px 0 rgba(0,0,0,.2), 0 12px 26px -18px rgba(0,0,0,.8);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E151A; --grid-minor:rgba(150,190,210,.04); --grid-major:rgba(150,190,210,.075);
+  --surface:#17212A; --surface-2:#1D2933; --sunken:#121A21;
+  --ink:#E6EDF1; --ink-2:#A9B8C2; --muted:#82929D; --line:#2A3945; --line-strong:#3B4D5A;
+  --plate:#16232C; --plate-ink:#EAF0F3; --plate-ink-2:#A9BAC5; --plate-stripe:#0B1115;
+  --accent-soft:rgba(242,178,0,.13);
+  --frame:#1D2B35; --frame-grid:rgba(150,190,210,.07);
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#9085e9;
+  --z1:rgba(217,89,38,.14); --z2:rgba(25,158,112,.14); --z3:rgba(144,133,233,.14);
+  --good-ink:#45CC45; --warn-ink:#FAB219; --crit-ink:#F08080;
+  --good-bg:rgba(12,163,12,.18); --warn-bg:rgba(250,178,25,.15); --crit-bg:rgba(208,59,59,.22);
+  --chart-grid:#24313B; --chart-axis:#3A4955;
+  --shadow:0 1px 0 rgba(0,0,0,.2), 0 12px 26px -18px rgba(0,0,0,.8);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background-color:var(--bg); color:var(--ink);
+  background-image:
+    linear-gradient(var(--grid-major) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-major) 1px,transparent 1px),
+    linear-gradient(var(--grid-minor) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-minor) 1px,transparent 1px);
+  background-size:100px 100px,100px 100px,20px 20px,20px 20px;
+  font-family:var(--f-body); font-size:15px; line-height:1.5;
+}
+h1,h2,h3,h4{text-wrap:balance;margin:0}
+p{margin:0}
+.wrap{max-width:1240px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ico{width:1em;height:1em;flex:none}
+
+/* Cabecera */
+.hero{position:relative;overflow:hidden;background-color:var(--plate);color:var(--plate-ink);
+  background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.022) 0 2px,transparent 2px 7px),
+    linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:auto,40px 40px,40px 40px}
+.hero-gear{position:absolute;right:-60px;top:-70px;width:420px;height:420px;pointer-events:none;opacity:.5}
+.hero-gear path{fill:none;stroke:var(--plate-ink-2);stroke-width:1.2;opacity:.35}
+.hero-in{position:relative;display:flex;flex-wrap:wrap;gap:22px 40px;align-items:flex-end;justify-content:space-between;padding-block:38px 52px}
+.hero .eyebrow{color:var(--accent)}
+.hero h1{font-family:var(--f-display);font-weight:700;font-size:clamp(40px,6.4vw,72px);line-height:.95;letter-spacing:.01em;text-transform:uppercase;margin:8px 0 12px}
+.hero .lead{max-width:62ch;color:var(--plate-ink-2);font-size:16px}
+.hero-side{display:flex;flex-direction:column;gap:12px;align-items:flex-start;min-width:0}
+.crit-card{border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:10px 12px;display:grid;gap:6px;font-size:13px;color:var(--plate-ink-2);background:rgba(0,0,0,.16)}
+.crit-card b{color:var(--plate-ink);font-weight:600}
+.crit-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hero .pill.good{background:rgba(12,163,12,.22);color:#6BDD6B}
+.hero .pill.warn{background:rgba(250,178,25,.18);color:#FFC94A}
+.hero .pill.crit{background:rgba(208,59,59,.26);color:#FF9B9B}
+.hazard{height:10px;background:repeating-linear-gradient(-45deg,var(--accent) 0 14px,var(--plate-stripe) 14px 28px)}
+.reset-box{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--plate-ink-2)}
+
+/* Botones y controles */
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:7px 12px;font:inherit;font-weight:600;font-size:13.5px;line-height:1.2;cursor:pointer;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.btn-accent{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn-accent:hover{background:#FFC21A}
+.btn-plate{background:transparent;color:var(--plate-ink);border-color:rgba(255,255,255,.28)}
+.btn-plate:hover{background:rgba(255,255,255,.08)}
+.btn-sm{padding:6px 10px;font-size:13px}
+.btn-icon{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer}
+.btn-icon:hover{color:var(--crit-ink);border-color:var(--line)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,label.btn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:6px 9px;width:100%;min-width:0}
+input:hover,select:hover,textarea:hover{border-color:var(--line-strong)}
+input[type="number"]{font-family:var(--f-mono);font-size:13.5px;font-variant-numeric:tabular-nums;text-align:right}
+textarea{resize:none;line-height:1.35;overflow:hidden;display:block}
+.bad{border-color:var(--crit)!important;background:var(--crit-bg)!important}
+
+/* Pestañas: placas de identificación */
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:-30px;position:relative;z-index:2}
+.tab{display:flex;gap:12px;align-items:center;text-align:left;min-width:0;background-color:var(--surface);color:var(--ink);font:inherit;cursor:pointer;
+  border:1px solid var(--line);border-radius:10px;padding:10px 26px 10px 10px;box-shadow:var(--shadow);position:relative;
+  background-image:radial-gradient(circle at calc(100% - 10px) 10px,var(--line-strong) 2.2px,transparent 2.8px),radial-gradient(circle at calc(100% - 10px) calc(100% - 10px),var(--line-strong) 2.2px,transparent 2.8px)}
+.tab:hover{border-color:var(--line-strong)}
+.tab[aria-selected="true"]{border-color:var(--accent);box-shadow:inset 0 -4px 0 var(--accent),var(--shadow)}
+.tab-thumb{width:92px;height:60px;flex:none;border-radius:7px;background:var(--frame);display:grid;place-items:center;overflow:hidden}
+.tab-thumb svg{width:100%;height:100%}
+.tab-thumb img{width:100%;height:100%;object-fit:cover}
+.tab-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.t-name{font-family:var(--f-display);font-weight:600;font-size:21px;line-height:1.05;letter-spacing:.01em;overflow-wrap:anywhere}
+.t-code{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.t-a{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.t-a b{font-weight:600;color:var(--ink)}
+@media (max-width:820px){.tabs{grid-template-columns:1fr;margin-top:-22px}}
+
+/* Pills */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;line-height:1.3;padding:2px 9px 2px 7px;border-radius:999px;white-space:nowrap}
+.pill.good{background:var(--good-bg);color:var(--good-ink)}
+.pill.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.pill.crit{background:var(--crit-bg);color:var(--crit-ink)}
+.pill.neutral{background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;padding:3px 10px;border-radius:999px;border:1px solid var(--line-strong);color:var(--ink-2);white-space:nowrap}
+
+/* Panel y bloques */
+.main{padding-block:0 48px}
+.panel{margin-top:22px;display:flex;flex-direction:column;gap:20px}
+.block{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px clamp(16px,2.4vw,28px);box-shadow:var(--shadow);min-width:0}
+.block-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;align-items:flex-end;margin-bottom:18px}
+.block-head h3{font-family:var(--f-display);font-weight:600;font-size:27px;line-height:1.05;letter-spacing:.01em;margin-top:4px}
+.block-head .desc{color:var(--ink-2);max-width:70ch;margin-top:4px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.grid-2{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.card h4{font-family:var(--f-display);font-weight:600;font-size:19px;letter-spacing:.01em;margin-bottom:2px}
+.card .sub{font-size:13px;color:var(--muted);margin-bottom:8px}
+.chart-box{position:relative;height:290px}
+.chart-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted);font-size:14px}
+.hint{font-size:12.5px;color:var(--muted)}
+.formula{font-family:var(--f-mono);font-size:12.5px;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow-x:auto;white-space:nowrap}
+
+/* Ficha */
+.ficha{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+@media (max-width:900px){.ficha{grid-template-columns:1fr}}
+.frame{position:relative;margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background-color:var(--frame);
+  background-image:linear-gradient(var(--frame-grid) 1px,transparent 1px),linear-gradient(90deg,var(--frame-grid) 1px,transparent 1px);background-size:16px 16px}
+.frame-img{position:relative;aspect-ratio:400/260;max-width:100%;display:grid;place-items:center;padding:14px}
+.frame-img svg{width:100%;height:100%}
+.frame-img img{width:100%;height:100%;object-fit:contain;border-radius:8px}
+.frame-img::before,.frame-img::after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--line-strong);pointer-events:none}
+.frame-img::before{left:10px;top:10px;border-right:none;border-bottom:none}
+.frame-img::after{right:10px;bottom:10px;border-left:none;border-top:none}
+.frame-cap{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-top:1px solid var(--line);background:var(--surface)}
+.frame-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.frame-ctrl .field{flex:1 1 170px}
+.ficha-data{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ficha-title{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline}
+.ficha-title h2{font-family:var(--f-display);font-weight:700;font-size:clamp(30px,3.6vw,40px);line-height:1;letter-spacing:.01em;text-transform:uppercase;overflow-wrap:anywhere}
+.code{font-family:var(--f-mono);font-size:13px;color:var(--ink-2);border:1px solid var(--line-strong);border-radius:5px;padding:1px 7px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label,.field .lbl{font-size:12.5px;font-weight:500;color:var(--ink-2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+/* Acordeón */
+.acc{display:flex;flex-direction:column;gap:10px}
+.acc-item{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0}
+.acc-item.is-open{border-color:var(--line-strong)}
+.acc-h{margin:0;font:inherit}
+.acc-btn{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:6px 14px;padding:12px clamp(14px,2.2vw,24px);background:none;border:none;border-radius:11px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.acc-btn:hover{background:var(--surface-2)}
+.acc-btn[aria-expanded="true"]{border-radius:11px 11px 0 0}
+.acc-btn:focus-visible{outline-offset:-2px}
+.acc-ico{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);font-size:20px}
+.acc-item.is-open .acc-ico{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.acc-title{display:flex;flex-direction:column;gap:1px;min-width:0}
+.acc-name{font-family:var(--f-display);font-weight:600;font-size:23px;line-height:1.1;letter-spacing:.01em}
+.acc-sum{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:flex-end;align-items:center;font-size:13px;color:var(--ink-2)}
+.acc-sum b{color:var(--ink);font-weight:600}
+.acc-sum b.mono{font-size:13px}
+.acc-chev{font-size:22px;color:var(--muted);display:grid;place-items:center}
+@media (prefers-reduced-motion:no-preference){.acc-chev{transition:transform .2s}}
+.acc-btn[aria-expanded="true"] .acc-chev{transform:rotate(180deg)}
+.acc-body{padding:0 clamp(16px,2.4vw,28px) 24px;border-top:1px solid var(--line)}
+.acc-body>.desc{color:var(--ink-2);max-width:72ch;margin:16px 0}
+@media (max-width:700px){.acc-btn{grid-template-columns:auto minmax(0,1fr) auto}.acc-sum{grid-column:2 / 4;grid-row:2;justify-content:flex-start}}
+
+/* Flujo de cálculo CAN y CAE */
+.flow{list-style:none;margin:0;padding:0;display:flex;align-items:stretch}
+.flow li{display:flex;min-width:0}
+.flow li.fs{flex:1 1 0}
+.flow li.fa{flex:none;width:30px;align-items:center;justify-content:center;color:var(--line-strong);font-size:18px}
+.flow-step{flex:1;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:1px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.flow-step:hover{border-color:var(--line-strong)}
+.fs-n{grid-row:1 / 3;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-mono);font-size:13px;font-weight:500;border:1.5px solid var(--line-strong);color:var(--ink-2)}
+.fs-t{font-weight:600;font-size:14.5px;line-height:1.2}
+.fs-v{font-size:12px;color:var(--muted);font-family:var(--f-mono);overflow-wrap:anywhere}
+.flow-step[aria-current="step"]{background:var(--surface);border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.flow-step[aria-current="step"] .fs-n{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+@media (max-width:900px){.flow{flex-wrap:wrap;gap:8px}.flow li.fa{display:none}.flow li.fs{flex:1 1 150px}}
+.flow-panel{margin-top:18px;display:flex;flex-direction:column;gap:16px}
+.step-head{display:flex;flex-direction:column;gap:4px}
+.step-head h4{font-family:var(--f-display);font-weight:600;font-size:22px;letter-spacing:.01em}
+.flow-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.split{grid-template-columns:1fr}}
+.hz{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.hz label{font-weight:500;font-size:13.5px;color:var(--ink-2)}
+.hz input[type="range"]{width:min(300px,100%);padding:0;border:none;background:none;accent-color:var(--accent)}
+.hz output{font-family:var(--f-mono);font-size:13.5px;font-weight:500;color:var(--ink)}
+.cf-leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--ink-2)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cf{overflow-x:auto;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surface)}
+.cf svg{display:block}
+.cf svg text{font-family:var(--f-body);font-size:12.5px}
+.cf .cf-yr{fill:var(--muted);font-family:var(--f-mono);font-size:12px}
+.cf .cf-lb{fill:var(--ink);font-weight:600}
+.cf-tbl{min-width:max-content}
+.cf-tbl th,.cf-tbl td{white-space:nowrap}
+.cf-tbl th:first-child,.cf-tbl td:first-child{position:sticky;left:0;z-index:1;background:var(--surface);border-right:1px solid var(--line)}
+.cf-tbl thead th:first-child,.cf-tbl tr.tr-strong td,.cf-tbl tfoot td,.cf-tbl tfoot td:first-child{background:var(--surface-2)}
+.cf-tbl tr.tr-strong td{font-weight:600}
+.muted{color:var(--muted)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.res-card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--surface-2);display:flex;flex-direction:column;gap:4px;min-width:0}
+.res-v{font-size:28px;font-weight:600;line-height:1.1}
+.res-v small{font-size:13.5px;color:var(--muted);font-weight:500;margin-left:6px}
+.res-f{font-family:var(--f-mono);font-size:12px;color:var(--ink-2);overflow-wrap:anywhere}
+.life{position:relative;margin:78px 6px 70px;height:12px;border-radius:6px;background:var(--sunken)}
+.life-fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--line-strong)}
+.life-mk{position:absolute;top:-8px;bottom:-8px;width:4px;margin-left:-2px;border-radius:2px}
+.life-lb{position:absolute;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:12.5px;font-weight:600;color:var(--ink)}
+.life-lb i{width:10px;height:10px;border-radius:2px;flex:none}
+.life-lb.r1{top:-36px}.life-lb.r2{top:-62px}.life-lb.r3{top:46px}
+.life-tk{position:absolute;top:20px;transform:translateX(-50%);font-family:var(--f-mono);font-size:11.5px;color:var(--muted)}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+.kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kpi-l{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.kpi-v{font-weight:600;font-size:34px;line-height:1.05;letter-spacing:-.01em}
+.kpi-v small{font-size:15px;font-weight:500;color:var(--muted);margin-left:4px;letter-spacing:0}
+.kpi-s{font-size:13px;color:var(--ink-2)}
+.kpi-f{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;margin-top:auto;overflow-wrap:anywhere}
+.interp ul{margin:6px 0 0;padding-left:18px;display:grid;gap:6px;color:var(--ink-2)}
+.interp li b{color:var(--ink);font-weight:600}
+
+/* Tablas */
+.tbl-wrap{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:12px;font-weight:600;color:var(--ink-2);text-align:left;padding:9px 10px;background:var(--surface-2);border-bottom:1px solid var(--line);vertical-align:bottom}
+th.num,td.num{text-align:right}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tfoot td{background:var(--surface-2);border-top:1px solid var(--line-strong);border-bottom:none;font-weight:600}
+td.num,.mono{font-family:var(--f-mono);font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.idx{color:var(--muted);width:36px}
+.w-num{width:104px}
+.w-sod{width:58px;text-align:center!important}
+tr.is-min td{background:var(--accent-soft)}
+.tag-min{display:inline-block;font-family:var(--f-body);font-size:11px;font-weight:600;background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.tbl-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}
+.rcm-tbl{min-width:1320px}
+.rcm-tbl textarea{min-width:150px}
+.rcm-tbl td{vertical-align:top}
+.rcm-tbl td.num,.rcm-tbl td.mid{vertical-align:middle}
+.task{display:flex;flex-direction:column;gap:4px;min-width:170px}
+.task b{font-weight:600;font-size:13.5px}
+
+/* Parámetros y llamadas */
+.params{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.callout{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:12px 14px;color:var(--ink-2)}
+.callout .ico{font-size:20px;color:var(--ink);margin-top:1px}
+.callout b{color:var(--ink);font-weight:600}
+.callout p+p{margin-top:6px}
+
+/* RCM */
+.q7{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;counter-reset:q}
+.q7 li{counter-increment:q;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--surface-2);font-size:13px;color:var(--ink-2);display:flex;flex-direction:column;gap:4px}
+.q7 li::before{content:counter(q);font-family:var(--f-mono);font-weight:500;font-size:12px;width:22px;height:22px;border-radius:5px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink)}
+.q7 b{color:var(--ink);font-weight:600}
+.bars{display:flex;flex-direction:column;gap:9px}
+.bar-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:10px;align-items:center;font-size:13.5px}
+.bar-name{overflow-wrap:anywhere;color:var(--ink-2)}
+.bar-track{position:relative;height:10px;background:var(--sunken);border-radius:5px}
+.bar-track i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.bar-track .thr{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--line-strong)}
+.bar-val{display:flex;gap:6px;align-items:center;justify-content:flex-end;font-family:var(--f-mono);font-size:13px;min-width:120px}
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.sum-cell{border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.sum-cell .n{font-size:26px;font-weight:600;line-height:1.1}
+.sum-cell .l{font-size:12.5px;color:var(--ink-2)}
+.legend-s{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted)}
+
+/* Comparativo y pie */
+.comp-name{font:inherit;font-weight:600;color:var(--ink);background:none;border:none;padding:0;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px}
+.comp-name:hover{text-decoration-color:var(--accent)}
+.foot{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.foot .card{background:var(--surface)}
+.foot dl{margin:0;display:grid;gap:8px;font-size:13px;color:var(--ink-2)}
+.foot dt{font-family:var(--f-mono);font-size:12px;color:var(--ink)}
+.foot dd{margin:0}
+.note{margin-top:14px;font-size:12.5px;color:var(--muted);text-align:center}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.recs{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:13.5px;color:var(--ink-2)}
+.recs .pill{margin-right:4px}
+.mx{display:grid;grid-template-columns:22px repeat(10,minmax(0,1fr));gap:2px;max-width:480px;font:11px var(--f-mono)}
+.mx b{display:grid;place-items:center;color:var(--muted);font-weight:400}
+.mx i{aspect-ratio:1;display:flex;flex-wrap:wrap;gap:1px;align-items:center;justify-content:center;border-radius:3px}
+.mx i.good{background:var(--good-bg)}.mx i.warn{background:var(--warn-bg)}.mx i.crit{background:var(--crit-bg)}
+.mx u{text-decoration:none;display:grid;place-items:center;min-width:15px;height:15px;border-radius:50%;font-size:10px;font-weight:600;color:#fff}
+.mx u.good{background:var(--good)}.mx u.warn{background:var(--warn);color:#1B1906}.mx u.crit{background:var(--crit)}
+@media (prefers-reduced-motion:no-preference){.tab{transition:border-color .15s,box-shadow .15s}}
+</style>
+
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>
+.ed{outline:none;border-bottom:1px dashed transparent;border-radius:3px;cursor:text}
+.ed:hover{border-bottom-color:var(--line-strong)}
+.ed:focus{background:var(--accent-soft);border-bottom-color:var(--accent)}
+.ed:empty::before{content:"escribe aquí";color:var(--muted);font-style:italic}
+.hero .ed:hover{border-bottom-color:rgba(255,255,255,.45)}
+.kv{display:flex;align-items:baseline;gap:4px}
+.kv small{margin-left:0;flex:none}
+.kv-in{flex:1 1 0;min-width:0;width:auto;font:inherit;font-weight:600;letter-spacing:inherit;font-variant-numeric:tabular-nums;color:var(--ink);background:transparent;border:1px dashed transparent;border-radius:6px;padding:0 4px;margin-left:-4px;text-align:left;-moz-appearance:textfield;appearance:textfield}
+.kv-in::-webkit-inner-spin-button,.kv-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.kv-in:hover{border-color:var(--line-strong)}
+.kv-in:focus{background:var(--surface);border-color:var(--accent);outline:none}
+.kv-in.manual{background:var(--accent-soft);border-color:var(--accent)}
+.kv-auto{flex:none;align-self:center;font:inherit;font-size:11.5px;font-weight:600;color:var(--accent-ink);background:var(--accent);border:none;border-radius:999px;padding:2px 8px;cursor:pointer}
+.kx-in{background:transparent;border:1px dashed transparent;border-radius:6px;padding:1px 4px;font-size:13px;color:var(--ink-2)}
+.kx-in:hover{border-color:var(--line-strong)}
+.kx-in:focus{background:var(--surface);border-color:var(--accent);outline:none}
+.kx-l{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
+.kx-u{width:5.5em;flex:none;color:var(--muted)}
+.kx .kv{font-size:26px}
+input.th-in{width:3.8em;padding:0 4px;font-size:12px;font-family:var(--f-mono);text-align:right;border-radius:5px}
+.kpis input.kv-in{font:inherit;font-weight:600;letter-spacing:inherit;text-align:left;padding:0 4px;background:transparent}
+.kpis input.kv-in:focus{background:var(--surface)}
+.kpis input.kv-in.manual{background:var(--accent-soft)}
+.base-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:8px}
+.bf-row{display:flex;gap:6px;align-items:center}
+input.manual{background:var(--accent-soft);border-color:var(--accent)}
+.base-grid .hint{min-height:1.2em}
+</style>
+</head>
+<body>
+<header class="hero">
+  <svg class="hero-gear" viewBox="0 0 420 420" aria-hidden="true"><path id="gearA" fill-rule="evenodd"></path><path id="gearB" fill-rule="evenodd"></path></svg>
+  <div class="wrap hero-in">
+    <div>
+      <p class="eyebrow" data-ed="hero.e">Panel de confiabilidad</p>
+      <h1 data-ed="hero.t">Gestión de Mantenimiento</h1>
+      <p class="lead" data-ed="hero.l">Calcula MTBF, MTTR, disponibilidad y tasa de fallos; compara la vida económica con CAN y CAE; ubica cada equipo en la curva de la bañera y arma su plan RCM. Todos los datos se pueden editar.</p>
+    </div>
+    <div class="hero-side">
+      <div class="crit-card" aria-label="Criterio de disponibilidad">
+        <b data-ed="hero.c">Criterio de disponibilidad (referencial)</b>
+        <div class="crit-row" id="critLegend"></div>
+      </div>
+      <div class="reset-box" id="resetBox"></div>
+    </div>
+  </div>
+  <div class="hazard" aria-hidden="true"></div>
+</header>
+
+<main class="wrap main">
+  <div class="tabs" role="tablist" aria-label="Equipos" id="tabs"></div>
+  <div class="tbl-actions" style="margin-top:12px;justify-content:flex-start"><button type="button" class="btn btn-sm btn-accent" data-act="add-eq" id="addEq">+ Agregar equipo</button><span class="hint" id="eqCount"></span></div>
+  <div class="panel" id="panel" role="tabpanel"></div>
+
+  <div class="foot">
+    <div class="card">
+      <h4>Confiabilidad</h4>
+      <dl>
+        <div><dt>MTBF = ΣTBF ÷ n</dt><dd>Tiempo medio de operación entre fallas.</dd></div>
+        <div><dt>MTTR = ΣTTR ÷ n</dt><dd>Tiempo medio que toma reparar el equipo.</dd></div>
+        <div><dt>A = MTBF ÷ (MTBF + MTTR)</dt><dd>Disponibilidad inherente.</dd></div>
+        <div><dt>λ = 1 ÷ MTBF · R(t) = e<sup>−λt</sup></dt><dd>Tasa de fallos y probabilidad de operar t horas sin fallar.</dd></div>
+        <div><dt>μ = 1 ÷ MTTR · M(t) = 1 − e<sup>−μt</sup></dt><dd>Mantenibilidad: probabilidad de terminar la reparación antes de t horas.</dd></div>
+      </dl>
+    </div>
+    <div class="card">
+      <h4>Vida económica</h4>
+      <dl>
+        <div><dt>CAN(n) = [I − VR<sub>n</sub> + Σ(O<sub>j</sub> + M<sub>j</sub>)] ÷ n</dt><dd>Costo anual nominal, sin valor del dinero en el tiempo.</dd></div>
+        <div><dt>CAE(n) = [I − VR<sub>n</sub>(1+i)<sup>−n</sup> + Σ(O<sub>j</sub>+M<sub>j</sub>)(1+i)<sup>−j</sup>] · FRC</dt><dd>Costo anual equivalente, con FRC = i(1+i)<sup>n</sup> ÷ [(1+i)<sup>n</sup> − 1]. El año con el menor valor es la vida económica.</dd></div>
+      </dl>
+    </div>
+    <div class="card">
+      <h4>OEE y prioridad</h4>
+      <dl>
+        <div><dt>OEE = D × R × C</dt><dd>D: tiempo operativo ÷ planificado. R: producidas ÷ (tiempo operativo × velocidad ideal). C: buenas ÷ producidas. Capacidad efectiva = capacidad teórica × OEE.</dd></div>
+        <div><dt>P1 ≥ 200 · P2 100–199 · P3 &lt; 100</dt><dd>Prioridad del modo de falla según su NPR.</dd></div>
+      </dl>
+    </div>
+    <div class="card">
+      <h4>Bañera y RCM</h4>
+      <dl>
+        <div><dt>λ(t) = λ<sub>rodaje</sub>(t) + λ₀ + λ<sub>desgaste</sub>(t)</dt><dd>Tramos Weibull: β &lt; 1 en el rodaje y β &gt; 1 en el desgaste; λ₀ = 1 ÷ MTBF.</dd></div>
+        <div><dt>NPR = S × O × D</dt><dd>Criticidad referencial: alta ≥ 200, media 100–199, baja &lt; 100. La tarea sugerida sigue una versión simplificada del diagrama de decisión RCM (consecuencia + NPR).</dd></div>
+      </dl>
+    </div>
+  </div>
+  <p class="note">Los datos de ejemplo son referenciales: reemplázalos con los de tu caso. Los cambios se guardan en este navegador. Haz clic sobre un nombre, unidad o valor de indicador para cambiarlo.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ---------- Ilustraciones de equipos ---------- */
+const C={P:'#4F7A93',PD:'#355769',PL:'#8DB0C4',CH:'#CBD4DA',CHD:'#98A6AF',DK:'#2B343B',Y:'#F2B200',R:'#D03B3B',G:'#4CC24C',WK:'#B9C5CD',V:'#2E5D72',SH:'rgba(0,0,0,.17)'};
+const svgWrap=(label,body)=>`<svg viewBox="0 0 400 260" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+const SVGS={
+torno:svgWrap('Ilustración de un torno paralelo',`
+<ellipse cx="206" cy="240" rx="186" ry="9" fill="${C.SH}"/>
+<rect x="44" y="152" width="86" height="84" rx="3" fill="${C.PD}"/>
+<rect x="53" y="164" width="68" height="58" rx="2" fill="none" stroke="${C.P}" stroke-width="2"/>
+<rect x="300" y="152" width="72" height="84" rx="3" fill="${C.PD}"/>
+<rect x="309" y="164" width="54" height="58" rx="2" fill="none" stroke="${C.P}" stroke-width="2"/>
+<rect x="38" y="146" width="340" height="9" rx="2" fill="${C.DK}"/>
+<rect x="32" y="118" width="350" height="30" rx="2" fill="${C.P}"/>
+<rect x="32" y="113" width="350" height="7" rx="1" fill="${C.CH}"/>
+<line x1="134" y1="136" x2="378" y2="136" stroke="${C.CHD}" stroke-width="2.5"/>
+<line x1="134" y1="142" x2="378" y2="142" stroke="${C.CHD}" stroke-width="1.5"/>
+<rect x="32" y="54" width="102" height="61" rx="4" fill="${C.P}"/>
+<rect x="32" y="50" width="102" height="10" rx="3" fill="${C.PD}"/>
+<rect x="44" y="68" width="42" height="28" rx="3" fill="${C.PL}" opacity=".55"/>
+<line x1="56" y1="96" x2="56" y2="84" stroke="${C.DK}" stroke-width="3"/><circle cx="56" cy="82" r="4.5" fill="${C.Y}"/>
+<line x1="73" y1="96" x2="73" y2="86" stroke="${C.DK}" stroke-width="3"/><circle cx="73" cy="84" r="4.5" fill="${C.Y}"/>
+<rect x="96" y="66" width="28" height="20" rx="2" fill="${C.DK}"/>
+<circle cx="104" cy="76" r="3" fill="${C.G}"/><circle cx="116" cy="76" r="3" fill="${C.R}"/>
+<circle cx="118" cy="101" r="6" fill="${C.R}" stroke="${C.DK}" stroke-width="2"/>
+<rect x="134" y="74" width="8" height="26" fill="${C.CHD}"/>
+<rect x="142" y="64" width="22" height="46" rx="3" fill="${C.CH}"/>
+<rect x="160" y="68" width="9" height="9" fill="${C.DK}"/><rect x="160" y="97" width="9" height="9" fill="${C.DK}"/>
+<rect x="164" y="80" width="128" height="14" rx="1" fill="${C.WK}"/>
+<rect x="164" y="82" width="128" height="3" fill="#E6ECF0" opacity=".8"/>
+<rect x="300" y="108" width="64" height="7" fill="${C.PD}"/>
+<rect x="306" y="70" width="52" height="40" rx="4" fill="${C.P}"/>
+<rect x="292" y="80" width="16" height="14" fill="${C.CH}"/>
+<polygon points="292,82 286,87 292,92" fill="${C.CHD}"/>
+<line x1="358" y1="90" x2="368" y2="90" stroke="${C.CHD}" stroke-width="3"/>
+<circle cx="370" cy="90" r="11" fill="none" stroke="${C.CH}" stroke-width="4"/>
+<line x1="370" y1="90" x2="377" y2="81" stroke="${C.CHD}" stroke-width="3"/><circle cx="378" cy="80" r="3.5" fill="${C.Y}"/>
+<rect x="196" y="105" width="78" height="10" rx="1" fill="${C.PD}"/>
+<rect x="212" y="96" width="46" height="10" rx="1" fill="${C.P}"/>
+<rect x="228" y="82" width="18" height="15" rx="1" fill="${C.DK}"/>
+<rect x="214" y="90" width="18" height="4" fill="${C.CH}"/>
+<rect x="202" y="115" width="66" height="30" rx="2" fill="${C.P}"/>
+<circle cx="220" cy="130" r="8" fill="none" stroke="${C.CH}" stroke-width="3"/>
+<line x1="250" y1="138" x2="250" y2="127" stroke="${C.DK}" stroke-width="2.5"/><circle cx="250" cy="125" r="3.5" fill="${C.Y}"/>`),
+fresadora:svgWrap('Ilustración de una fresadora',`
+<ellipse cx="200" cy="242" rx="160" ry="9" fill="${C.SH}"/>
+<rect x="110" y="214" width="200" height="22" rx="3" fill="${C.PD}"/>
+<rect x="226" y="44" width="72" height="172" rx="3" fill="${C.P}"/>
+<rect x="284" y="44" width="14" height="172" fill="${C.PD}" opacity=".6"/>
+<rect x="258" y="92" width="26" height="40" rx="3" fill="${C.DK}"/>
+<circle cx="271" cy="104" r="4.5" fill="${C.G}"/><circle cx="271" cy="120" r="5" fill="${C.R}"/>
+<rect x="118" y="40" width="170" height="26" rx="5" fill="${C.P}"/>
+<rect x="146" y="12" width="56" height="30" rx="7" fill="${C.PD}"/>
+<line x1="156" y1="17" x2="156" y2="37" stroke="${C.P}" stroke-width="2"/><line x1="166" y1="17" x2="166" y2="37" stroke="${C.P}" stroke-width="2"/><line x1="176" y1="17" x2="176" y2="37" stroke="${C.P}" stroke-width="2"/><line x1="186" y1="17" x2="186" y2="37" stroke="${C.P}" stroke-width="2"/>
+<rect x="130" y="64" width="58" height="48" rx="5" fill="${C.P}"/>
+<rect x="130" y="64" width="58" height="10" rx="4" fill="${C.PD}"/>
+<line x1="188" y1="90" x2="204" y2="80" stroke="${C.DK}" stroke-width="3"/><circle cx="206" cy="79" r="4.5" fill="${C.Y}"/>
+<rect x="151" y="112" width="16" height="20" fill="${C.CH}"/>
+<rect x="154" y="132" width="10" height="16" fill="${C.DK}"/>
+<line x1="154" y1="136" x2="164" y2="140" stroke="${C.CHD}" stroke-width="1.5"/><line x1="154" y1="142" x2="164" y2="146" stroke="${C.CHD}" stroke-width="1.5"/>
+<rect x="132" y="150" width="56" height="10" fill="${C.PD}"/>
+<rect x="132" y="144" width="8" height="8" fill="${C.DK}"/><rect x="180" y="144" width="8" height="8" fill="${C.DK}"/>
+<rect x="140" y="146" width="40" height="6" fill="${C.WK}"/>
+<rect x="58" y="160" width="228" height="14" rx="1" fill="${C.CHD}"/>
+<line x1="62" y1="165" x2="282" y2="165" stroke="${C.DK}" stroke-width="1" opacity=".45"/><line x1="62" y1="169" x2="282" y2="169" stroke="${C.DK}" stroke-width="1" opacity=".45"/>
+<rect x="104" y="174" width="140" height="12" fill="${C.PD}"/>
+<rect x="104" y="186" width="150" height="28" rx="2" fill="${C.P}"/>
+<line x1="58" y1="167" x2="48" y2="167" stroke="${C.CHD}" stroke-width="3"/>
+<circle cx="46" cy="167" r="11" fill="none" stroke="${C.CH}" stroke-width="4"/><circle cx="39" cy="159" r="3.5" fill="${C.Y}"/>
+<circle cx="118" cy="200" r="7" fill="none" stroke="${C.CH}" stroke-width="3"/>`),
+compresor:svgWrap('Ilustración de un compresor de aire',`
+<ellipse cx="205" cy="242" rx="172" ry="8" fill="${C.SH}"/>
+<rect x="92" y="212" width="26" height="14" rx="2" fill="${C.DK}"/>
+<circle cx="300" cy="222" r="15" fill="${C.DK}"/><circle cx="300" cy="222" r="5" fill="${C.CHD}"/>
+<rect x="62" y="140" width="286" height="72" rx="36" fill="${C.P}"/>
+<rect x="98" y="150" width="214" height="8" fill="${C.PL}" opacity=".35"/>
+<line x1="132" y1="141" x2="132" y2="211" stroke="${C.PD}" stroke-width="2"/><line x1="278" y1="141" x2="278" y2="211" stroke="${C.PD}" stroke-width="2"/>
+<rect x="200" y="210" width="8" height="10" fill="${C.DK}"/>
+<rect x="104" y="128" width="210" height="14" rx="2" fill="${C.DK}"/>
+<rect x="112" y="80" width="88" height="48" rx="9" fill="${C.PD}"/>
+<line x1="124" y1="85" x2="124" y2="123" stroke="${C.P}" stroke-width="2"/><line x1="134" y1="85" x2="134" y2="123" stroke="${C.P}" stroke-width="2"/><line x1="144" y1="85" x2="144" y2="123" stroke="${C.P}" stroke-width="2"/><line x1="154" y1="85" x2="154" y2="123" stroke="${C.P}" stroke-width="2"/><line x1="164" y1="85" x2="164" y2="123" stroke="${C.P}" stroke-width="2"/><line x1="174" y1="85" x2="174" y2="123" stroke="${C.P}" stroke-width="2"/><line x1="184" y1="85" x2="184" y2="123" stroke="${C.P}" stroke-width="2"/>
+<rect x="104" y="88" width="10" height="32" rx="3" fill="${C.DK}"/>
+<rect x="198" y="66" width="34" height="62" rx="7" fill="${C.Y}"/>
+<rect x="206" y="78" width="18" height="3" fill="rgba(0,0,0,.25)"/><rect x="206" y="86" width="18" height="3" fill="rgba(0,0,0,.25)"/><rect x="206" y="94" width="18" height="3" fill="rgba(0,0,0,.25)"/><rect x="206" y="102" width="18" height="3" fill="rgba(0,0,0,.25)"/>
+<rect x="236" y="88" width="62" height="40" rx="3" fill="${C.CHD}"/>
+<rect x="244" y="58" width="46" height="32" fill="${C.CH}"/>
+<rect x="240" y="62" width="54" height="3" fill="${C.CHD}"/><rect x="240" y="69" width="54" height="3" fill="${C.CHD}"/><rect x="240" y="76" width="54" height="3" fill="${C.CHD}"/><rect x="240" y="83" width="54" height="3" fill="${C.CHD}"/>
+<rect x="242" y="47" width="50" height="12" rx="2" fill="${C.DK}"/>
+<path d="M292 53 H316 V142" fill="none" stroke="${C.CHD}" stroke-width="5"/>
+<line x1="316" y1="108" x2="324" y2="108" stroke="${C.CHD}" stroke-width="4"/>
+<circle cx="337" cy="108" r="13" fill="#F3F6F8" stroke="${C.DK}" stroke-width="3"/>
+<line x1="337" y1="108" x2="344" y2="100" stroke="${C.R}" stroke-width="2"/>
+<path d="M348 178 Q380 178 372 130" fill="none" stroke="${C.DK}" stroke-width="6" stroke-linecap="round"/>`),
+taladro:svgWrap('Ilustración de un taladro de columna',`
+<ellipse cx="208" cy="242" rx="124" ry="8" fill="${C.SH}"/>
+<rect x="128" y="214" width="170" height="22" rx="3" fill="${C.PD}"/>
+<rect x="140" y="222" width="70" height="6" fill="${C.DK}" opacity=".5"/>
+<rect x="208" y="34" width="16" height="182" fill="${C.CH}"/>
+<rect x="208" y="34" width="5" height="182" fill="#FFFFFF" opacity=".25"/>
+<rect x="150" y="174" width="60" height="6" fill="${C.DK}"/>
+<rect x="202" y="164" width="34" height="22" rx="3" fill="${C.P}"/>
+<line x1="236" y1="176" x2="254" y2="184" stroke="${C.DK}" stroke-width="3"/><circle cx="256" cy="185" r="4" fill="${C.Y}"/>
+<rect x="132" y="164" width="96" height="10" rx="2" fill="${C.CHD}"/>
+<rect x="146" y="156" width="44" height="8" fill="${C.WK}"/>
+<rect x="244" y="18" width="56" height="40" rx="9" fill="${C.PD}"/>
+<line x1="256" y1="23" x2="256" y2="53" stroke="${C.P}" stroke-width="2"/><line x1="266" y1="23" x2="266" y2="53" stroke="${C.P}" stroke-width="2"/><line x1="276" y1="23" x2="276" y2="53" stroke="${C.P}" stroke-width="2"/><line x1="286" y1="23" x2="286" y2="53" stroke="${C.P}" stroke-width="2"/>
+<rect x="136" y="30" width="104" height="18" rx="7" fill="${C.PD}"/>
+<rect x="136" y="44" width="122" height="54" rx="9" fill="${C.P}"/>
+<rect x="232" y="62" width="14" height="22" rx="2" fill="${C.DK}"/>
+<circle cx="239" cy="68" r="2.6" fill="${C.G}"/><circle cx="239" cy="77" r="2.6" fill="${C.R}"/>
+<rect x="158" y="98" width="18" height="22" fill="${C.CH}"/>
+<polygon points="154,120 180,120 174,136 160,136" fill="${C.CHD}"/>
+<rect x="165" y="136" width="4" height="18" fill="${C.DK}"/>
+<line x1="200" y1="78" x2="224" y2="58" stroke="${C.DK}" stroke-width="3"/><circle cx="226" cy="56" r="4.5" fill="${C.Y}"/>
+<line x1="200" y1="78" x2="226" y2="100" stroke="${C.DK}" stroke-width="3"/><circle cx="228" cy="102" r="4.5" fill="${C.Y}"/>
+<line x1="200" y1="78" x2="194" y2="108" stroke="${C.DK}" stroke-width="3"/><circle cx="193" cy="111" r="4.5" fill="${C.Y}"/>
+<circle cx="200" cy="78" r="6" fill="${C.DK}"/>`),
+bomba:svgWrap('Ilustración de una bomba centrífuga',`
+<ellipse cx="200" cy="232" rx="178" ry="8" fill="${C.SH}"/>
+<rect x="34" y="204" width="334" height="16" rx="2" fill="${C.DK}"/>
+<rect x="40" y="209" width="322" height="3" fill="${C.CHD}" opacity=".4"/>
+<rect x="222" y="190" width="26" height="14" fill="${C.PD}"/><rect x="302" y="190" width="26" height="14" fill="${C.PD}"/>
+<rect x="206" y="112" width="136" height="80" rx="12" fill="${C.P}"/>
+<line x1="216" y1="124" x2="330" y2="124" stroke="${C.PD}" stroke-width="2"/><line x1="216" y1="136" x2="330" y2="136" stroke="${C.PD}" stroke-width="2"/><line x1="216" y1="148" x2="330" y2="148" stroke="${C.PD}" stroke-width="2"/><line x1="216" y1="160" x2="330" y2="160" stroke="${C.PD}" stroke-width="2"/><line x1="216" y1="172" x2="330" y2="172" stroke="${C.PD}" stroke-width="2"/><line x1="216" y1="184" x2="330" y2="184" stroke="${C.PD}" stroke-width="2"/>
+<rect x="334" y="120" width="18" height="64" rx="7" fill="${C.PD}"/>
+<rect x="252" y="96" width="40" height="18" rx="3" fill="${C.PD}"/>
+<rect x="150" y="136" width="18" height="34" fill="${C.PD}"/>
+<rect x="164" y="132" width="44" height="42" rx="5" fill="${C.Y}"/>
+<rect x="172" y="142" width="28" height="3" fill="rgba(0,0,0,.25)"/><rect x="172" y="150" width="28" height="3" fill="rgba(0,0,0,.25)"/><rect x="172" y="158" width="28" height="3" fill="rgba(0,0,0,.25)"/>
+<rect x="80" y="194" width="50" height="12" fill="${C.PD}"/>
+<rect x="122" y="58" width="28" height="50" fill="${C.V}"/>
+<rect x="114" y="52" width="44" height="10" rx="2" fill="${C.CHD}"/>
+<rect x="18" y="128" width="40" height="36" fill="${C.V}"/>
+<rect x="14" y="120" width="10" height="52" rx="2" fill="${C.CHD}"/>
+<circle cx="104" cy="146" r="54" fill="${C.V}"/>
+<path d="M74 146 A30 30 0 1 1 104 176" fill="none" stroke="${C.PL}" stroke-width="3" opacity=".6"/>
+<circle cx="104" cy="146" r="14" fill="${C.CHD}"/>
+<circle cx="104" cy="146" r="5" fill="${C.DK}"/>`)
+};
+const TIPOS=[['torno','Torno'],['fresadora','Fresadora'],['compresor','Compresor de aire'],['taladro','Taladro de columna'],['bomba','Bomba centrífuga']];
+
+/* ---------- Iconos ---------- */
+const I=(p)=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON={
+  ok:I('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'),
+  warn:I('<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4"/><path d="M12 17h.01"/>'),
+  crit:I('<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M12 8v5"/><path d="M12 16h.01"/>'),
+  x:I('<path d="M6 6l12 12M18 6 6 18"/>'),
+  plus:I('<path d="M12 5v14M5 12h14"/>'),
+  upload:I('<path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>'),
+  info:I('<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>'),
+  money:I('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>'),
+  curve:I('<path d="M3 5c2 8 4 10 9 10s7-2 9-10"/><path d="M3 20h18"/>'),
+  reset:I('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>')
+};
+
+/* ---------- Datos de ejemplo ---------- */
+const num0=v=>{const x=parseFloat(v); return Number.isFinite(x)?x:0;};
+const filas=(T,O,M)=>T.map((t,k)=>({T:t,O:O[k],M:M[k]}));
+const DEFAULT={v:1,cur:0,open:'kpi',step:1,equipos:[
+{nombre:'Torno paralelo',codigo:'TOR-01',area:'Taller de mecanizado',tipo:'torno',foto:null,edad:4,horasAnio:4000,tMision:100,
+ fallas:[
+  {modo:'Desgaste de rodamientos del husillo',tbf:410,ttr:8,costo:1850},
+  {modo:'Rotura de correa de transmisión',tbf:365,ttr:2.5,costo:320},
+  {modo:'Falla del embrague de avance',tbf:298,ttr:6,costo:1200},
+  {modo:'Fuga en el sistema de lubricación',tbf:452,ttr:3,costo:450},
+  {modo:'Desajuste del carro transversal',tbf:330,ttr:4.5,costo:600},
+  {modo:'Falla del bobinado del motor principal',tbf:388,ttr:12,costo:3200},
+  {modo:'Rotura de correa de transmisión',tbf:415,ttr:2,costo:320},
+  {modo:'Desgaste de guías de la bancada',tbf:342,ttr:9.5,costo:2100}],
+ econ:{I:85000,i:12,filas:filas(
+  [68000,58000,50000,43500,38000,33500,29500,26000,23000,20500],
+  [6000,6300,6700,7200,7800,8500,9300,10200,11200,12300],
+  [1800,2600,3600,4900,6500,8400,10600,13200,16100,19400])},
+ banera:{tr:1500,td:24000,b1:0.5,b3:4},
+ rcm:[
+  {funcion:'Girar la pieza a velocidad estable',falla:'Gira con vibración o se detiene',modo:'Desgaste de rodamientos del husillo',efecto:'Mal acabado superficial; parada de 8 h',S:7,O:5,D:6,cons:'operacional',accion:'Análisis de vibraciones mensual en el cabezal'},
+  {funcion:'Transmitir la potencia del motor al husillo',falla:'No transmite potencia',modo:'Rotura de correa de transmisión',efecto:'Parada inmediata; cambio en 2 h',S:5,O:6,D:4,cons:'operacional',accion:'Cambio programado de correas cada 2,000 h y control de tensión'},
+  {funcion:'Lubricar guías y engranajes',falla:'Lubricación insuficiente',modo:'Fuga en el sistema de lubricación',efecto:'Desgaste acelerado de guías; consumo de aceite',S:5,O:4,D:5,cons:'no_operacional',accion:'Cambio de sellos y mangueras cada 4,000 h'},
+  {funcion:'Detener el torno ante una emergencia',falla:'El paro de emergencia no actúa',modo:'Falla del pulsador de paro de emergencia',efecto:'Riesgo de atrapamiento sin respuesta del equipo',S:10,O:2,D:7,cons:'oculta',accion:'Prueba funcional del paro de emergencia al inicio de cada turno'},
+  {funcion:'Accionar el husillo principal',falla:'El motor no arranca',modo:'Falla del bobinado del motor principal',efecto:'Parada de 12 h; costo de S/ 3,200',S:8,O:4,D:7,cons:'operacional',accion:'Termografía y medición de aislamiento trimestral'}]},
+{nombre:'Fresadora universal',codigo:'FRE-01',area:'Taller de mecanizado',tipo:'fresadora',foto:null,edad:7,horasAnio:3500,tMision:100,
+ fallas:[
+  {modo:'Falla de rodamientos del cabezal',tbf:240,ttr:14,costo:2400},
+  {modo:'Desgaste del tornillo de bolas del eje X',tbf:205,ttr:18,costo:3800},
+  {modo:'Falla de la bomba de refrigerante',tbf:260,ttr:6,costo:650},
+  {modo:'Holgura en la mesa',tbf:190,ttr:10,costo:900},
+  {modo:'Falla de la tarjeta de control del variador',tbf:225,ttr:16,costo:2900},
+  {modo:'Rotura de engranaje de la caja de avances',tbf:180,ttr:22,costo:3500},
+  {modo:'Fuga de aceite en el cabezal',tbf:250,ttr:5,costo:380}],
+ econ:{I:120000,i:12,filas:filas(
+  [96000,82000,70500,61000,53000,46000,40000,35000,30500,26500],
+  [8500,8900,9400,10000,10700,11500,12400,13400,14500,15700],
+  [2600,3500,4700,6200,8000,10200,12800,15800,19300,23300])},
+ banera:{tr:1500,td:20000,b1:0.5,b3:4},
+ rcm:[
+  {funcion:'Girar la herramienta de corte',falla:'Husillo con ruido y temperatura alta',modo:'Falla de rodamientos del cabezal',efecto:'Pérdida de precisión; parada de 14 h',S:8,O:6,D:5,cons:'operacional',accion:'Análisis de vibraciones quincenal y control de temperatura'},
+  {funcion:'Desplazar la mesa con precisión en X',falla:'Juego mayor a 0.05 mm',modo:'Desgaste del tornillo de bolas del eje X',efecto:'Piezas fuera de tolerancia y reproceso',S:7,O:5,D:4,cons:'operacional',accion:'Ajuste de precarga y medición de juego cada 1,000 h'},
+  {funcion:'Refrigerar la zona de corte',falla:'No envía refrigerante',modo:'Falla de la bomba de refrigerante',efecto:'Desgaste de la herramienta; parada de 6 h',S:5,O:4,D:3,cons:'no_operacional',accion:'Mantener una bomba de repuesto en almacén'},
+  {funcion:'Controlar la velocidad del husillo',falla:'El variador entra en falla',modo:'Falla de la tarjeta de control del variador',efecto:'Parada de 16 h por repuesto importado',S:8,O:4,D:7,cons:'operacional',accion:'Termografía del tablero y limpieza de ventiladores mensual'},
+  {funcion:'Transmitir los avances automáticos',falla:'No hay avance automático',modo:'Rotura de engranaje de la caja de avances',efecto:'Parada de 22 h; costo de S/ 3,500',S:8,O:3,D:8,cons:'operacional',accion:'Cambio de aceite y revisión de engranajes cada 2,000 h'},
+  {funcion:'Proteger al operador de virutas',falla:'La guarda no cubre la zona de corte',modo:'Rotura de la pantalla de protección',efecto:'Riesgo de proyección de virutas al operador',S:9,O:3,D:3,cons:'seguridad',accion:'Inspección visual en el checklist de arranque diario'}]},
+{nombre:'Compresor de aire',codigo:'COM-01',area:'Sala de compresores',tipo:'compresor',foto:null,edad:0.4,horasAnio:6000,tMision:100,
+ fallas:[
+  {modo:'Disparo por alta temperatura (sensor mal calibrado)',tbf:95,ttr:20,costo:450},
+  {modo:'Fuga en conexiones de descarga',tbf:140,ttr:28,costo:780},
+  {modo:'Falla de la válvula de admisión',tbf:160,ttr:32,costo:2400},
+  {modo:'Falla del presostato',tbf:210,ttr:18,costo:520},
+  {modo:'Obstrucción del filtro separador',tbf:260,ttr:26,costo:1300},
+  {modo:'Falla del contactor del arrancador',tbf:310,ttr:24,costo:680}],
+ econ:{I:60000,i:12,filas:filas(
+  [47000,39500,33500,28500,24500,21000,18000,15500,13500,11500],
+  [9500,9800,10200,10700,11300,12000,12800,13700,14700,15800],
+  [1500,2100,2900,3900,5100,6500,8100,9900,11900,14100])},
+ banera:{tr:3000,td:30000,b1:0.5,b3:4},
+ rcm:[
+  {funcion:'Suministrar aire a 7–8 bar',falla:'Presión menor a 6 bar en la línea',modo:'Falla de la válvula de admisión',efecto:'Baja presión en producción; parada de 32 h',S:8,O:5,D:6,cons:'operacional',accion:'Monitoreo diario de presión y corriente del motor'},
+  {funcion:'Mantener la temperatura bajo 95 °C',falla:'Disparo por alta temperatura',modo:'Sensor de temperatura mal calibrado',efecto:'Paradas intermitentes de la línea',S:6,O:6,D:4,cons:'operacional',accion:'Calibración del sensor cada 1,000 h'},
+  {funcion:'Aliviar la sobrepresión del tanque',falla:'La válvula de seguridad no abre',modo:'Válvula de seguridad agarrotada',efecto:'Riesgo de sobrepresión del tanque',S:10,O:2,D:8,cons:'oculta',accion:'Prueba de disparo de la válvula de seguridad mensual'},
+  {funcion:'Separar el aceite del aire comprimido',falla:'Aire con arrastre de aceite',modo:'Obstrucción del filtro separador',efecto:'Aire contaminado y mayor consumo de aceite',S:5,O:5,D:4,cons:'no_operacional',accion:'Cambio del filtro separador cada 2,000 h'},
+  {funcion:'Arrancar y detener el motor',falla:'El motor no arranca',modo:'Falla del contactor del arrancador',efecto:'Parada de 24 h',S:6,O:4,D:5,cons:'operacional',accion:'Revisión y ajuste de contactos cada 1,500 h'}]}
+]};
+
+const OEE0=[{hp:176,pf:6,ps:8,ti:12,pr:1850,df:37,un:'piezas'},{hp:176,pf:18,ps:10,ti:10,pr:1290,df:65,un:'piezas'},{hp:500,pf:40,ps:20,ti:300,pr:96000,df:2000,un:'m³ de aire'}];
+DEFAULT.equipos.forEach((e,i)=>{e.oee=OEE0[i];});
+DEFAULT.equipos[0].econ.i=8; DEFAULT.equipos[1].econ.i=6.75;
+/* ---------- Estado y almacenamiento ---------- */
+const KEY='gestion-mantenimiento-v1';
+const clone=o=>JSON.parse(JSON.stringify(o));
+function load(){
+  try{const s=localStorage.getItem(KEY); if(s){const d=JSON.parse(s); if(d&&d.v===1&&Array.isArray(d.equipos)&&d.equipos.length>=1&&d.equipos.length<=8) return d;}}catch(e){}
+  return clone(DEFAULT);
+}
+let state=load();
+function norm(){
+  if(!state.lbl) state.lbl={};
+  if(!state.th) state.th={a1:95,a2:93};
+  state.equipos.forEach(e=>{if(!(num0(e.tRep)>0)) e.tRep=8; if(!e.kov) e.kov={}; if(!Array.isArray(e.kx)) e.kx=[]; if(!e.base) e.base={};});
+  if(!(state.nCmp>0)) state.nCmp=5;
+}
+norm();
+state.equipos.forEach((e,i)=>{if(!e.oee) e.oee=clone((DEFAULT.equipos[i]||DEFAULT.equipos[0]).oee);});
+if(!(state.nCmp>0)) state.nCmp=5;
+if(!(state.cur>=0&&state.cur<=state.equipos.length)) state.cur=0;
+if(!('open' in state)) state.open='kpi';
+if(!(state.step>=1&&state.step<=5)) state.step=1;
+let saveT=null, saveErr=false;
+function save(){
+  clearTimeout(saveT);
+  saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(state)); saveErr=false;}catch(e){saveErr=true; const m=document.getElementById('fotoMsg'); if(m) m.textContent='No se pudo guardar en este navegador (la foto puede ser muy pesada). Los cambios se mantienen mientras la página esté abierta.';}},250);
+}
+const eq=()=>state.equipos[state.cur];
+
+/* ---------- Utilidades ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const num=v=>{const x=parseFloat(v); return Number.isFinite(x)?x:0;};
+const NF={};
+const nf=(v,d=1)=>{const k=d; if(!NF[k]) NF[k]=new Intl.NumberFormat('es-PE',{minimumFractionDigits:d,maximumFractionDigits:d}); return NF[k].format(v);};
+const fint=v=>new Intl.NumberFormat('es-PE',{maximumFractionDigits:0}).format(Math.round(v));
+const money=v=>'S/ '+fint(v);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function alpha(hex,a){const h=hex.replace('#',''); if(h.length!==6) return hex; const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16); return `rgba(${r},${g},${b},${a})`;}
+function setPath(o,path,val){const ks=path.split('.'); let t=o; for(let i=0;i<ks.length-1;i++){t=t[ks[i]]; if(t==null) return;} t[ks[ks.length-1]]=val;}
+const EDM=(()=>{try{const d=document.createElement('div'); d.contentEditable='plaintext-only'; return d.contentEditable==='plaintext-only'?'plaintext-only':'true';}catch(e){return 'true';}})();
+const LB=(k,d)=>{const v=state.lbl&&state.lbl[k]; return (v!=null&&v!=='')?v:d;};
+const ed=(k,d)=>`<span class="ed" contenteditable="${EDM}" spellcheck="false" data-ed="${esc(k)}">${esc(LB(k,d))}</span>`;
+
+/* ---------- Cálculos ---------- */
+function aStatus(A){return A>state.th.a1/100?{c:'good',t:'Alta',i:ICON.ok}:A>state.th.a2/100?{c:'warn',t:'Media',i:ICON.warn}:{c:'crit',t:'Baja',i:ICON.crit};}
+function critOf(npr){return npr>=200?{c:'crit',t:'Alta',k:'alta'}:npr>=100?{c:'warn',t:'Media',k:'media'}:{c:'good',t:'Baja',k:'baja'};}
+const TAREAS={
+  condicion:{t:'Tarea a condición',tipo:'Predictivo'},
+  reacond:{t:'Reacondicionamiento cíclico',tipo:'Preventivo'},
+  sustitucion:{t:'Sustitución cíclica',tipo:'Preventivo'},
+  busqueda:{t:'Búsqueda de fallas',tipo:'Detectivo'},
+  rediseno:{t:'Rediseño',tipo:'Mejorativo'},
+  rtf:{t:'Correr hasta la falla',tipo:'Correctivo'}
+};
+const CONS=[['oculta','Oculta'],['seguridad','Seguridad o medio ambiente'],['operacional','Operacional'],['no_operacional','No operacional']];
+function tareaRCM(cons,npr){
+  const c=critOf(npr).k;
+  if(cons==='oculta') return 'busqueda';
+  if(cons==='seguridad') return c==='alta'?'rediseno':'condicion';
+  if(cons==='operacional') return c==='alta'?'condicion':c==='media'?'reacond':'rtf';
+  return c==='alta'?'condicion':c==='media'?'sustitucion':'rtf';
+}
+const sod=v=>clamp(Math.round(num(v))||1,1,10);
+
+function kpis(e){
+  const f=e.fallas.filter(r=>num(r.tbf)>0||num(r.ttr)>0);
+  const nT=f.length, bs=e.base||{}, hb=x=>bs[x]!=null&&bs[x]!=='', n=hb('nf')?Math.max(0,Math.round(num(bs.nf))):nT;
+  const tTBF=f.reduce((a,r)=>a+num(r.tbf),0), tTTR=f.reduce((a,r)=>a+num(r.ttr),0), sTBF=hb('top')?num(bs.top):tTBF, sTTR=hb('tf')?num(bs.tf):tTTR, sC=e.fallas.reduce((a,r)=>a+num(r.costo),0);
+  const ov=e.kov||{}, hv=x=>ov[x]!=null&&ov[x]!=='';
+  const mtbf=hv('mtbf')?num(ov.mtbf):(n?sTBF/n:0), mttr=hv('mttr')?num(ov.mttr):(n?sTTR/n:0);
+  const A=hv('A')?clamp(num(ov.A)/100,0,1):((mtbf+mttr)>0?mtbf/(mtbf+mttr):0);
+  const lam=hv('lam')?num(ov.lam):(mtbf>0?1/mtbf:0);
+  const R=hv('R')?clamp(num(ov.R)/100,0,1):Math.exp(-lam*num(e.tMision));
+  const tR=num(e.tRep)>0?num(e.tRep):8, mu=mttr>0?1/mttr:0;
+  const M=hv('M')?clamp(num(ov.M)/100,0,1):(mttr>0?1-Math.exp(-tR/mttr):0);
+  const has=n>0||['mtbf','mttr','A','lam','R','M'].some(hv);
+  let peor=null; e.fallas.forEach(r=>{if(num(r.costo)>0&&(!peor||num(r.costo)>num(peor.costo))) peor=r;});
+  return {n,nT,tTBF,tTTR,has,sTBF,sTTR,sC,mtbf,mttr,A,lam,R,tR,mu,M,peor};
+}
+function econ(e){
+  const I0=num(e.econ.I), i=num(e.econ.i)/100;
+  let accN=0, accPV=0; const out=[];
+  e.econ.filas.forEach((r,k)=>{
+    const n=k+1, T=num(r.T), om=num(r.O)+num(r.M), pvf=Math.pow(1+i,n);
+    accN+=om; accPV+=om/pvf;
+    const crf=i>0?i*pvf/(pvf-1):1/n;
+    const capN=(I0-T)/n, omN=accN/n;
+    const capE=(I0-T/pvf)*crf, omE=accPV*crf;
+    out.push({n,can:capN+omN,cae:capE+omE,capN,omN,capE,omE,capNomTot:I0-T,omAcc:accN,totN:I0-T+accN,vp:I0-T/pvf+accPV,crf});
+  });
+  let mCAN=0, mCAE=0;
+  out.forEach((o,k)=>{if(o.can<out[mCAN].can) mCAN=k; if(o.cae<out[mCAE].cae) mCAE=k;});
+  return {rows:out,mCAN,mCAE,ok:out.length>0&&I0>0};
+}
+function banera(e,k){
+  const b=e.banera, tr=num(b.tr), td=num(b.td), b1=num(b.b1), b3=num(b.b3);
+  const lam0=k.lam, edadH=num(e.edad)*num(e.horasAnio);
+  const err=[];
+  if(!(lam0>0)) err.push('Registra al menos una falla para calcular λ₀ = 1/MTBF.');
+  if(!(b1>0&&b1<1)) err.push('β de rodaje debe estar entre 0 y 1.');
+  if(!(b3>1)) err.push('β de desgaste debe ser mayor que 1.');
+  if(!(tr>0&&td>tr)) err.push('El inicio del desgaste debe ser mayor que el fin del rodaje.');
+  const fase=edadH<tr?'rodaje':edadH<td?'util':'desgaste';
+  if(err.length) return {err,fase,edadH,lam0};
+  const kk=0.2;
+  const eta1=Math.pow(b1*Math.pow(tr,b1-1)/(kk*lam0),1/b1);
+  const eta3=Math.pow(b3*Math.pow(td,b3-1)/(kk*lam0),1/b3);
+  const h=t=>(b1/eta1)*Math.pow(t/eta1,b1-1)+lam0+(b3/eta3)*Math.pow(t/eta3,b3-1);
+  const tEnd=Math.max(td*1.6,edadH*1.15,tr*4);
+  const t0=Math.max(tr*0.02,tEnd/4000);
+  const pts=[];
+  const nLog=60, tMid=Math.min(tr*3,tEnd);
+  for(let s=0;s<nLog;s++){const t=t0*Math.pow(tMid/t0,s/(nLog-1)); pts.push({x:t,y:h(t)*1000});}
+  const nLin=160;
+  for(let s=1;s<=nLin;s++){const t=tMid+(tEnd-tMid)*s/nLin; pts.push({x:t,y:h(t)*1000});}
+  return {err:[],fase,edadH,lam0,tr,td,tEnd,pts,yMax:niceCeil(lam0*1000*4.5),hNow:h(Math.max(edadH,t0))*1000};
+}
+function niceCeil(v){if(!(v>0)) return 1; const p=Math.pow(10,Math.floor(Math.log10(v))); const m=v/p; const s=m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10; return s*p;}
+function rcmCalc(e){
+  return e.rcm.map(r=>{const S=sod(r.S),O=sod(r.O),D=sod(r.D),npr=S*O*D,cr=critOf(npr),t=tareaRCM(r.cons,npr); return {npr,cr,t};});
+}
+function calcAll(e){const k=kpis(e); return {k,ec:econ(e),bt:banera(e,k),rc:rcmCalc(e),o:oeeCalc(e)};}
+
+const FASES={
+  rodaje:{t:'Mortalidad infantil (rodaje)',c:'crit',txt:'La tasa de fallos es alta y decreciente. Prioriza pruebas de puesta en marcha, ajustes y aprietes, capacitación del operador y reclamos de garantía. Registra cada falla para eliminar defectos de fabricación o instalación.'},
+  util:{t:'Vida útil',c:'good',txt:'La tasa de fallos es baja y casi constante: las fallas son aleatorias. Conviene el mantenimiento predictivo o a condición (vibraciones, termografía, análisis de aceite) y las inspecciones de rutina.'},
+  desgaste:{t:'Desgaste',c:'warn',txt:'La tasa de fallos crece con la edad. Aplica mantenimiento preventivo sistemático (reacondicionamiento o sustitución cíclica) y evalúa el reemplazo con el CAE.'}
+};
+
+const mtbfSt=m=>m<=120?'crit':m<500?'warn':'good';
+const oeeSt=v=>v>=0.85?'good':v>=0.65?'warn':'crit';
+function oeeCalc(e){const o=e.oee,hp=num(o.hp),op=Math.max(0,hp-num(o.pf)-num(o.ps)),ti=num(o.ti),pr=num(o.pr),df=Math.min(num(o.df),pr);
+  const D=hp>0?op/hp:0,R=op*ti>0?pr/(op*ti):0,Q=pr>0?(pr-df)/pr:0;
+  return {hp,op,ti,pr,D,R,Q,E:D*R*Q,cap:hp*ti,eff:pr-df};}
+const PRI={crit:['P1','Alta','≤ 7 días'],warn:['P2','Media','≤ 30 días'],good:['P3','Baja','Revisar cada 6 meses']};
+function prioM(e,c){const k=c.k,P={good:0,warn:1,crit:2},eco=c.ec.ok?c.ec.rows[c.ec.mCAE]:null;
+  const sc=[aStatus(k.A).c,mtbfSt(k.mtbf),oeeSt(c.o.E)].reduce((a,x)=>a+P[x],0)+(c.bt.fase==='desgaste'?2:c.bt.fase==='rodaje'?1:0)+Math.min(2,c.rc.filter(r=>r.npr>=200).length)+(eco&&eco.n-num(e.edad)<=0.05?2:0);
+  return {s:sc,l:sc>=7?'crit':sc>=4?'warn':'good'};}
+const REC={
+ MTBF:['Hacer análisis de causa raíz de las fallas repetitivas y pasar de correctivo a preventivo o predictivo.','Subir el MTBF con inspecciones a condición y lubricación estandarizada.','Mantener el plan y vigilar la tendencia cada mes.'],
+ MTTR:['Reducir el tiempo de reparación: repuestos críticos en almacén, procedimientos estandarizados y cuadrillas entrenadas.','Preparar kits de repuestos y checklists para acortar las reparaciones.','Mantener la capacitación y el stock actual de repuestos.'],
+ MANT:['Mantenibilidad baja: estandarizar procedimientos de reparación, tener repuestos críticos en almacén y mejorar el acceso y diagnóstico del equipo.','Mantenibilidad media: preparar kits de reparación y checklists para cumplir el tiempo objetivo con más frecuencia.','Buena mantenibilidad: sostener la capacitación del personal y el stock de repuestos.'],
+ D:['Priorizar este equipo: reducir las paradas no planificadas y programar los preventivos fuera del horario productivo.','Cerrar la brecha con tareas a condición en los modos de falla de mayor NPR.','Sostener el nivel y revisar que el plan no sobremantenga el equipo.']};
+FASES.rodaje.rec='Reforzar el rodaje: ajustes y aprietes, capacitación del operador y reclamo de garantía.';
+FASES.util.rec='Aplicar mantenimiento predictivo (vibraciones, termografía): las fallas son aleatorias.';
+FASES.desgaste.rec='Aplicar preventivo sistemático (reacondicionar o sustituir) y evaluar el reemplazo con el CAE.';
+function recs(e,c){const k=c.k,o=c.o,ix=x=>x==='crit'?0:x==='warn'?1:2,A=aStatus(k.A).c,M=mtbfSt(k.mtbf),T=k.mttr>12?'crit':k.mttr>6?'warn':'good',E=oeeSt(o.E),f=FASES[c.bt.fase];
+  const nA=c.rc.filter(r=>r.npr>=200).length,eco=c.ec.ok?c.ec.rows[c.ec.mCAE]:null,falta=eco?eco.n-num(e.edad):9,V=falta<=0.05?'crit':falta<1?'warn':'good';
+  const w=[['disponibilidad',o.D],['rendimiento',o.R],['calidad',o.Q]].sort((a,b)=>a[1]-b[1])[0][0];
+  const wt={disponibilidad:'reducir paradas con cambios rápidos (SMED) y mantenimiento planificado',rendimiento:'eliminar microparadas y volver a la velocidad ideal',calidad:'bajar defectos con control en proceso y calibración'}[w];
+  const Ms=k.M>=0.8?'good':k.M>=0.5?'warn':'crit';
+  return [['MTBF',M,REC.MTBF[ix(M)]],['MTTR',T,REC.MTTR[ix(T)]],['Mantenibilidad',Ms,REC.MANT[ix(Ms)]],['Disponibilidad',A,REC.D[ix(A)]],
+   ['λ y R(t)',f.c,f.rec+(k.R<0.6?' Inspeccionar o sustituir antes de cada misión de '+fint(num(e.tMision))+' h.':'')],
+   ['OEE',E,(E==='good'?'Sostener el OEE; ':'Subir el OEE: ')+'la mayor pérdida es '+w+'; conviene '+wt+'.'],
+   ['CAN y CAE',V,eco?(falta<=0.05?'Evaluar el reemplazo ahora: ya alcanzó su vida económica (año '+eco.n+').':'Programar el reemplazo en el año '+eco.n+' y presupuestar '+money(eco.cae)+' por año (CAE).'):'Ingresa la inversión y los costos para calcular.'],
+   ['RCM',nA>1?'crit':nA?'warn':'good',nA?'Ejecutar primero las tareas de los '+nA+' modos de criticidad alta (NPR ≥ 200).':'Mantener las tareas vigentes y revisar el NPR cada 6 meses.']];}
+/* ---------- Render: cabecera ---------- */
+function gearPath(cx,cy,ro,ri,teeth,hole){
+  let d=''; const st=Math.PI*2/teeth;
+  for(let i=0;i<teeth;i++){const a=i*st; [[ri,a],[ro,a+st*.18],[ro,a+st*.48],[ri,a+st*.66]].forEach(([r,an],j)=>{d+=(i===0&&j===0?'M':'L')+(cx+r*Math.cos(an)).toFixed(1)+' '+(cy+r*Math.sin(an)).toFixed(1)+' ';});}
+  d+='Z M'+(cx+hole)+' '+cy+' A'+hole+' '+hole+' 0 1 0 '+(cx-hole)+' '+cy+' A'+hole+' '+hole+' 0 1 0 '+(cx+hole)+' '+cy+' Z';
+  return d;
+}
+$('#gearA').setAttribute('d',gearPath(250,190,150,128,18,46));
+$('#gearB').setAttribute('d',gearPath(78,352,84,70,11,24));
+function renderLegend(){const t=state.th; $('#critLegend').innerHTML=`<span class="pill good">${ICON.ok}Verde &gt; <input class="th-in" type="number" data-th="a1" min="0" max="100" step="0.5" value="${t.a1}" aria-label="Umbral verde (%)"> %</span><span class="pill warn">${ICON.warn}Amarillo <span id="thY">${t.a2}–${t.a1}</span> %</span><span class="pill crit">${ICON.crit}Rojo ≤ <input class="th-in" type="number" data-th="a2" min="0" max="100" step="0.5" value="${t.a2}" aria-label="Umbral rojo (%)"> %</span>`;}
+function applyStatic(){$$('.hero [data-ed]').forEach(el=>{if(el.dataset.def==null) el.dataset.def=el.textContent; const v=state.lbl[el.dataset.ed]; el.textContent=(v!=null&&v!=='')?v:el.dataset.def; el.classList.add('ed'); el.setAttribute('contenteditable',EDM); el.spellcheck=false;});}
+renderLegend(); applyStatic();
+
+let resetAsk=false;
+function renderReset(){
+  const b=$('#resetBox');
+  b.innerHTML=resetAsk
+    ? `<span>Se reemplazarán todos tus datos.</span><button type="button" class="btn btn-accent btn-sm" data-act="reset-yes">Sí, restaurar</button><button type="button" class="btn btn-plate btn-sm" data-act="reset-no">Cancelar</button>`
+    : `<button type="button" class="btn btn-plate btn-sm" data-act="reset-ask">${ICON.reset} Restaurar datos de ejemplo</button>`;
+}
+
+/* ---------- Render: pestañas ---------- */
+const imgHTML=e=>e.foto?`<img src="${e.foto}" alt="Foto de ${esc(e.nombre)}">`:(SVGS[e.tipo]||SVGS.torno);
+function pillA(k){if(!k.has) return '<span class="pill neutral">Sin datos</span>'; const s=aStatus(k.A); return `<span class="pill ${s.c}">${s.i}${s.t}</span>`;}
+function renderTabs(all){
+  $('#tabs').innerHTML=state.equipos.map((e,i)=>{const k=all[i].k; const sel=i===state.cur;
+    return `<button type="button" role="tab" class="tab" id="tab-${i}" aria-selected="${sel}" aria-controls="panel" tabindex="${sel?0:-1}" data-tab="${i}">
+      <span class="tab-thumb">${imgHTML(e)}</span>
+      <span class="tab-txt"><span class="t-name">${esc(e.nombre||'Equipo '+(i+1))}</span><span class="t-code">${esc(e.codigo)}</span>
+      <span class="t-a">${k.has?`<b>${nf(k.A*100,1)} %</b>`:''} ${pillA(k)}</span></span></button>`;}).join('')+resTab();
+}
+
+/* ---------- Render: panel ---------- */
+const fld=(label,id,k,val,opt={})=>`<div class="field"><label for="${id}">${label}</label>${opt.num
+  ?`<input type="number" id="${id}" data-k="${k}" data-type="num" value="${esc(val)}" ${opt.min!=null?`min="${opt.min}"`:''} ${opt.max!=null?`max="${opt.max}"`:''} step="${opt.step||'any'}">`
+  :`<input type="text" id="${id}" data-k="${k}" value="${esc(val)}">`}${opt.hint?`<span class="hint">${opt.hint}</span>`:''}</div>`;
+const numIn=(id,k,val,cls,label,step)=>`<input type="number" id="${id}" class="${cls}" data-k="${k}" data-type="num" min="0" step="${step}" value="${esc(val)}" aria-label="${esc(label)}">`;
+const ta=(id,k,val,label)=>`<textarea id="${id}" rows="1" data-k="${k}" aria-label="${esc(label)}">${esc(val)}</textarea>`;
+const CHEV=I('<path d="m6 9 6 6 6-6"/>');
+const ARR=I('<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>');
+const ARRL=I('<path d="M19 12H5"/><path d="m11 18-6-6 6-6"/>');
+const SICO={
+  kpi:I('<path d="M4 15a8 8 0 1 1 16 0"/><path d="m12 15 4-4"/><path d="M3 19h18"/>'),
+  fallas:I('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>'),
+  econ:ICON.money, banera:ICON.curve,
+  rcm:I('<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/>'),
+  comp:I('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/>')
+};
+SICO.oee=I('<circle cx="12" cy="12" r="9"/><path d="M12 12V6M12 12l4 3"/>');
+SICO.prio=I('<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>');
+const STEPS=[[1,'Datos de entrada'],[2,'Flujo de caja'],[3,'CAN'],[4,'CAE'],[5,'Vida económica']];
+const smooth=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+function accItem(id,eyebrow,title,body){
+  const open=state.open===id;
+  return `<section class="acc-item${open?' is-open':''}" id="sec-${id}">
+    <h3 class="acc-h"><button type="button" class="acc-btn" id="hd-${id}" aria-expanded="${open}" aria-controls="body-${id}" data-acc="${id}">
+      <span class="acc-ico">${SICO[id]}</span>
+      <span class="acc-title"><span class="eyebrow">${eyebrow}</span><span class="acc-name">${title}</span></span>
+      <span class="acc-sum" data-out="sum-${id}"></span>
+      <span class="acc-chev">${CHEV}</span></button></h3>
+    <div class="acc-body" id="body-${id}" role="region" aria-labelledby="hd-${id}"${open?'':' hidden'}>${body}</div></section>`;
+}
+
+function renderPanel(){
+  delAsk=-1;
+  if(state.cur>=state.equipos.length){renderRes();return;}
+  const e=eq(), i=state.cur, st=state.step||1;
+  const panel=$('#panel');
+  panel.setAttribute('aria-labelledby','tab-'+i);
+  const N=e.econ.filas.length;
+
+  const ficha=`
+  <section class="block" id="sec-ficha">
+    <div class="ficha">
+      <figure class="frame">
+        <div class="frame-img" id="eqImg">${imgHTML(e)}</div>
+        <figcaption class="frame-cap">
+          <span class="eyebrow" id="imgKind">${e.foto?'Foto del equipo':'Ilustración referencial'}</span>
+          <div class="frame-ctrl">
+            <div class="field"><label for="f-tipo">Ilustración</label><select id="f-tipo" data-k="tipo">${TIPOS.map(([v,l])=>`<option value="${v}"${e.tipo===v?' selected':''}>${l}</option>`).join('')}</select></div>
+            <label class="btn btn-sm" for="f-foto">${ICON.upload} Subir foto</label>
+            <input type="file" id="f-foto" accept="image/*" class="sr-only">
+            <button type="button" class="btn btn-sm" data-act="quitar-foto"${e.foto?'':' hidden'}>Quitar foto</button>
+          </div>
+          <p class="hint" id="fotoMsg">Puedes subir una foto real del equipo; reemplaza la ilustración.</p>
+        </figcaption>
+      </figure>
+      <div class="ficha-data">
+        <div>
+          <p class="eyebrow">Ficha del equipo</p>
+          <div class="ficha-title" style="margin-top:6px"><h2 data-out="nombre"></h2><span class="code" data-out="codigo"></span></div>
+        </div>
+        <div class="chips" data-out="chips"></div>
+        <div class="fields">
+          ${fld('Nombre del equipo','f-nombre','nombre',e.nombre)}
+          ${fld('Código','f-codigo','codigo',e.codigo)}
+          ${fld('Área o ubicación','f-area','area',e.area)}
+          ${fld('Edad del equipo (años)','f-edad','edad',e.edad,{num:1,min:0,step:0.1})}
+          ${fld('Horas de operación al año','f-horas','horasAnio',e.horasAnio,{num:1,min:0,step:100})}
+          ${fld('Tiempo de misión para R(t) (h)','f-mision','tMision',e.tMision,{num:1,min:0,step:10})}
+          ${fld('Tiempo objetivo de reparación para M(t) (h)','f-trep','tRep',e.tRep,{num:1,min:0,step:1})}
+        </div>
+        <div class="tbl-actions" style="justify-content:flex-start"><button type="button" class="btn btn-sm" data-act="del-eq"${state.equipos.length<2?' hidden':''}>${ICON.x} Eliminar este equipo</button></div>
+      </div>
+    </div>
+  </section>`;
+
+  const KP=(key,nm,u,sub,form,pill)=>`<div class="kpi"><p class="kpi-l">${ed('k.'+key+'.l',nm)}${pill||''}</p><p class="kpi-v kv"><input type="number" step="any" id="kv-${key}" class="kv-in" data-k="kov.${key}" data-type="num" aria-label="Valor de ${esc(LB('k.'+key+'.l',nm))}"><small>${ed('k.'+key+'.u',u)}</small><button type="button" class="kv-auto" id="kr-${key}" data-act="kpi-auto" data-key="${key}" title="Volver al valor calculado" hidden>↺ auto</button></p>${sub}${form}</div>`;
+  const kxHTML=(e.kx||[]).map((x,j)=>`<div class="kpi kx"><p class="kpi-l"><input class="kx-in kx-l" data-k="kx.${j}.l" value="${esc(x.l)}" aria-label="Nombre del indicador ${j+1}" placeholder="Nombre"><button type="button" class="btn-icon" data-act="del-kx" data-i="${j}" aria-label="Eliminar indicador ${j+1}">${ICON.x}</button></p><p class="kpi-v kv"><input class="kv-in" data-k="kx.${j}.v" value="${esc(x.v)}" aria-label="Valor del indicador ${j+1}" placeholder="0"><input class="kx-in kx-u" data-k="kx.${j}.u" value="${esc(x.u)}" aria-label="Unidad" placeholder="unidad"></p><p class="kpi-s"><input class="kx-in" data-k="kx.${j}.s" value="${esc(x.s)}" aria-label="Descripción" placeholder="Descripción" style="width:100%"></p></div>`).join('');
+  const BF=(key,nm,u,step)=>`<div class="field"><span class="lbl">${ed('base.'+key+'.l',nm)}</span><div class="bf-row"><input type="number" min="0" step="${step}" id="bs-${key}" data-k="base.${key}" data-type="num" aria-label="${esc(LB('base.'+key+'.l',nm))}"><span class="hint">${u}</span><button type="button" class="kv-auto" id="bb-${key}" data-act="base-auto" data-key="${key}" title="Volver al valor del registro de fallas" hidden>↺ auto</button></div></div>`;
+  const baseCard=`<div class="card base"><h4>${ed('base.h','Datos base de MTBF y MTTR')}</h4><p class="sub">${ed('base.s','Se toman del registro de fallas; escribe sobre cualquiera para ajustarlo (↺ auto lo devuelve al registro).')}</p>
+    <div class="base-grid">${BF('top','Tiempo total de operación','h',10)}${BF('tf','Tiempo total de fallas (reparación)','h',0.5)}${BF('nf','Número de fallas','fallas',1)}</div>
+    <div class="formula" style="margin-top:10px;white-space:normal" data-out="baseF"></div></div>`;
+  const kpiBody=`<p class="desc">${ed('kpi.desc','Se calculan con el registro de fallas. Escribe sobre cualquier valor para fijarlo a mano (el botón ↺ auto lo devuelve al cálculo) y haz clic en un nombre, unidad o texto para renombrarlo.')}</p>
+    <div class="stack">
+      ${baseCard}
+      <div class="kpis">
+        ${KP('mtbf','MTBF','h',`<p class="kpi-s">${ed('k.mtbf.s','Tiempo medio entre fallas')}</p>`,'<p class="kpi-f" data-out="f-mtbf"></p>')}
+        ${KP('mttr','MTTR','h',`<p class="kpi-s">${ed('k.mttr.s','Tiempo medio de reparación')}</p>`,'<p class="kpi-f" data-out="f-mttr"></p>')}
+        ${KP('A','Disponibilidad','%',`<p class="kpi-s">${ed('k.A.s','Disponibilidad inherente')}</p>`,`<p class="kpi-f">${ed('k.A.f','A = MTBF ÷ (MTBF + MTTR)')}</p>`,' <span data-out="pillA"></span>')}
+        ${KP('lam','Tasa de fallos λ','fallas/h','<p class="kpi-s" data-out="lamK"></p>',`<p class="kpi-f">${ed('k.lam.f','λ = 1 ÷ MTBF')}</p>`)}
+        ${KP('R','Confiabilidad R(t)','%','<p class="kpi-s" data-out="Rs"></p>',`<p class="kpi-f">${ed('k.R.f','R(t) = exp(−λ·t)')}</p>`)}
+        ${KP('M','Mantenibilidad M(t)','%','<p class="kpi-s" data-out="Ms"></p>',`<p class="kpi-f">${ed('k.M.f','M(t) = 1 − exp(−μ·t), μ = 1 ÷ MTTR')}</p>`)}
+        ${kxHTML}
+      </div>
+      <div class="tbl-actions"><button type="button" class="btn btn-sm" data-act="add-kx">${ICON.plus} Agregar indicador propio</button><span class="hint">Nombre, valor, unidad y descripción son libres.</span></div>
+      <div class="grid-2">
+        <div class="card"><h4>${ed('kpi.h1','Curva de confiabilidad')}</h4><p class="sub">Probabilidad de operar t horas sin fallar, con λ constante.</p>
+          <div class="chart-box"><canvas id="cRel" role="img" aria-label="Curva de confiabilidad R(t) del equipo"></canvas><div class="chart-msg" id="mRel" hidden></div></div></div>
+        <div class="card"><h4>${ed('kpi.h4','Curva de mantenibilidad')}</h4><p class="sub">Probabilidad de terminar la reparación antes de t horas.</p>
+          <div class="chart-box"><canvas id="cMan" role="img" aria-label="Curva de mantenibilidad M(t) del equipo"></canvas><div class="chart-msg" id="mMan" hidden></div></div></div>
+        <div class="card interp" style="grid-column:1/-1"><h4>${ed('kpi.h2','Lectura de los indicadores')}</h4><div data-out="interp"></div></div>
+        <div class="card" style="grid-column:1/-1"><h4>${ed('kpi.h3','Recomendaciones por indicador')}</h4><div data-out="recs"></div></div>
+      </div>
+    </div>`;
+
+  const fallasBody=`<p class="desc">TBF: horas que operó el equipo desde la reparación anterior hasta la falla. TTR: horas que tomó repararlo.</p>
+    <div class="tbl-wrap">
+      <table style="min-width:640px">
+        <thead><tr><th>N.°</th><th>Modo de falla</th><th class="num">TBF (h)</th><th class="num">TTR (h)</th><th class="num">Costo de reparación (S/)</th><th><span class="sr-only">Eliminar</span></th></tr></thead>
+        <tbody>${e.fallas.map((r,j)=>`<tr>
+          <td class="num idx">${j+1}</td>
+          <td><input type="text" id="fa-${j}-modo" data-k="fallas.${j}.modo" value="${esc(r.modo)}" aria-label="Modo de falla ${j+1}" style="min-width:240px"></td>
+          <td class="num">${numIn(`fa-${j}-tbf`,`fallas.${j}.tbf`,r.tbf,'w-num','TBF de la falla '+(j+1),1)}</td>
+          <td class="num">${numIn(`fa-${j}-ttr`,`fallas.${j}.ttr`,r.ttr,'w-num','TTR de la falla '+(j+1),0.5)}</td>
+          <td class="num">${numIn(`fa-${j}-costo`,`fallas.${j}.costo`,r.costo,'w-num','Costo de la falla '+(j+1),10)}</td>
+          <td><button type="button" class="btn-icon" data-act="del-falla" data-i="${j}" aria-label="Eliminar falla ${j+1}">${ICON.x}</button></td></tr>`).join('')}</tbody>
+        <tfoot><tr><td></td><td>Totales · <span data-out="nF"></span></td><td class="num" data-out="sTBF"></td><td class="num" data-out="sTTR"></td><td class="num" data-out="sC"></td><td></td></tr></tfoot>
+      </table>
+    </div>
+    <div class="tbl-actions"><button type="button" class="btn btn-sm" data-act="add-falla">${ICON.plus} Agregar falla</button><span class="hint">Las filas sin TBF ni TTR no entran en el cálculo.</span></div>`;
+
+  const flow=`<ol class="flow" aria-label="Pasos del cálculo">${STEPS.map(([n,t],k)=>`${k?`<li class="fa" aria-hidden="true">${ARR}</li>`:''}<li class="fs"><button type="button" class="flow-step" data-step="${n}"${n===st?' aria-current="step"':''}><span class="fs-n">${n}</span><span class="fs-t">${t}</span><span class="fs-v" data-out="fs${n}"></span></button></li>`).join('')}</ol>`;
+  const p1=`<div class="flow-panel" data-panel="1"${st===1?'':' hidden'}>
+      <div class="step-head"><h4>Paso 1 · Datos de entrada</h4><p class="hint">La inversión, la tasa y, por cada año, el valor de reventa (si se reemplaza al final de ese año) y los costos de operación y mantenimiento.</p></div>
+      <div class="params">
+        ${fld('Inversión inicial I (S/)','ec-I','econ.I',e.econ.I,{num:1,min:0,step:1000})}
+        ${fld('Tasa de interés i (% anual)','ec-i','econ.i',e.econ.i,{num:1,min:0,step:0.5})}
+      </div>
+      <div class="tbl-wrap">
+        <table style="min-width:640px">
+          <thead><tr><th>Año (j)</th><th class="num">Valor de reventa VR (S/)</th><th class="num">Costo de operación O (S/)</th><th class="num">Costo de mantenimiento M (S/)</th><th class="num">O + M (S/)</th></tr></thead>
+          <tbody>${e.econ.filas.map((r,j)=>`<tr>
+            <td class="num idx">${j+1}</td>
+            <td class="num">${numIn(`ec-${j}-T`,`econ.filas.${j}.T`,r.T,'w-num','Valor de reventa año '+(j+1),500)}</td>
+            <td class="num">${numIn(`ec-${j}-O`,`econ.filas.${j}.O`,r.O,'w-num','Costo de operación año '+(j+1),100)}</td>
+            <td class="num">${numIn(`ec-${j}-M`,`econ.filas.${j}.M`,r.M,'w-num','Costo de mantenimiento año '+(j+1),100)}</td>
+            <td class="num" id="om-${j}"></td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+      <div class="tbl-actions"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-sm" data-act="add-anio">${ICON.plus} Agregar año</button><button type="button" class="btn btn-sm" data-act="del-anio"${N<=2?' disabled':''}>${ICON.x} Quitar último año</button></div></div>
+    </div>`;
+  const p2=`<div class="flow-panel" data-panel="2"${st===2?'':' hidden'}>
+      <div class="step-head"><h4>Paso 2 · Flujo de caja si se reemplaza al final del año n</h4><p class="hint">Se invierte I en el año 0, se pagan O + M cada año y se recupera VRₙ al final del año n. Mueve n para ver cada horizonte.</p></div>
+      <div class="hz"><label for="ec-h">Horizonte de reemplazo</label><input type="range" id="ec-h" min="1" max="${N}" step="1" value="1" data-k="econ.h" data-type="num"><output for="ec-h" data-out="hzTxt"></output><button type="button" class="btn btn-sm" data-act="h-auto">Usar la vida económica (CAE)</button></div>
+      <div class="cf-leg"><span><i class="sw" style="background:var(--s2)"></i>Egresos (flecha hacia abajo): I y O + M</span><span><i class="sw" style="background:var(--s1)"></i>Ingreso (flecha hacia arriba): valor de reventa</span><span>Montos en S/</span></div>
+      <div class="cf" id="cfDiagram"></div>
+      <div class="tbl-wrap"><table class="cf-tbl" id="cfTable"></table></div>
+      <div class="res" id="cfRes"></div>
+    </div>`;
+  const p3=`<div class="flow-panel" data-panel="3"${st===3?'':' hidden'}>
+      <div class="step-head"><h4>Paso 3 · Costo anual nominal (CAN)</h4><p class="hint">Se repite el flujo para cada n y se divide el costo total entre los años, sin descontar el dinero en el tiempo.</p></div>
+      <div class="formula">CAN(n) = [ (I − VRₙ) + Σ(Oⱼ + Mⱼ) ] ÷ n</div>
+      ${CFLEG}<div class="cf" id="cfCAN"></div>
+      <div class="split">
+        <div class="card"><h4>CAN por año de reemplazo</h4><p class="sub">El punto marcado es el mínimo: la vida económica nominal.</p>
+          <div class="chart-box"><canvas id="cCAN" role="img" aria-label="Gráfico del costo anual nominal por año"></canvas><div class="chart-msg" id="mCAN" hidden></div></div></div>
+        <div class="tbl-wrap"><table><thead><tr><th class="num">n</th><th class="num">I − VRₙ</th><th class="num">Σ(O + M)</th><th class="num">Costo total</th><th class="num">CAN (S/)</th></tr></thead><tbody id="canBody"></tbody></table></div>
+      </div>
+    </div>`;
+  const p4=`<div class="flow-panel" data-panel="4"${st===4?'':' hidden'}>
+      <div class="step-head"><h4>Paso 4 · Costo anual equivalente (CAE)</h4><p class="hint">Se lleva cada flujo a valor presente con la tasa i y se reparte en n cuotas iguales con el factor de recuperación de capital (FRC).</p></div>
+      <div class="formula">CAE(n) = [ I − VRₙ(1+i)<sup>−n</sup> + Σ(Oⱼ + Mⱼ)(1+i)<sup>−j</sup> ] × FRC,  FRC = i(1+i)<sup>n</sup> ÷ [(1+i)<sup>n</sup> − 1]</div>
+      ${CFLEG}<div class="cf" id="cfCAE"></div>
+      <div class="split">
+        <div class="card"><h4>CAE por año de reemplazo</h4><p class="sub">El punto marcado es el mínimo: la vida económica considerando el interés.</p>
+          <div class="chart-box"><canvas id="cCAE" role="img" aria-label="Gráfico del costo anual equivalente por año"></canvas><div class="chart-msg" id="mCAE" hidden></div></div></div>
+        <div class="tbl-wrap"><table><thead><tr><th class="num">n</th><th class="num">VP de costos</th><th class="num">FRC</th><th class="num">CAE (S/)</th></tr></thead><tbody id="caeBody"></tbody></table></div>
+      </div>
+    </div>`;
+  const p5=`<div class="flow-panel" data-panel="5"${st===5?'':' hidden'}>
+      <div class="step-head"><h4>Paso 5 · Vida económica y decisión</h4><p class="hint">Se compara el mínimo de cada método con la edad actual del equipo.</p></div>
+      <div class="res" id="decRes"></div>
+      <div class="card"><h4>Línea de vida del equipo</h4><p class="sub">Edad actual frente a la vida económica, en años.</p><div id="lifeTrack"></div></div>
+      <div class="callout" data-out="econCall"></div>
+    </div>`;
+  const econBody=`<p class="desc">Sigue el cálculo paso a paso: de los datos al flujo de caja, luego CAN y CAE, y al final la decisión de reemplazo.</p>
+    ${flow}${p1}${p2}${p3}${p4}${p5}
+    <div class="flow-nav"><button type="button" class="btn btn-sm" data-act="step-prev"${st<=1?' disabled':''}>${ARRL} Anterior</button><span data-out="stepTxt"></span><button type="button" class="btn btn-sm btn-accent" data-act="step-next"${st>=5?' disabled':''}>Siguiente ${ARR}</button></div>`;
+
+  const baneraBody=`<p class="desc">Tasa de fallos a lo largo de la vida del equipo. λ₀ sale del MTBF; los tramos de rodaje y desgaste se ajustan con los parámetros.</p>
+    <div class="stack">
+      <div class="params">
+        ${fld('Fin del rodaje t₁ (h)','bt-tr','banera.tr',e.banera.tr,{num:1,min:0,step:100})}
+        ${fld('Inicio del desgaste t₂ (h)','bt-td','banera.td',e.banera.td,{num:1,min:0,step:500})}
+        ${fld('β de rodaje (menor que 1)','bt-b1','banera.b1',e.banera.b1,{num:1,min:0.05,max:0.95,step:0.05})}
+        ${fld('β de desgaste (mayor que 1)','bt-b3','banera.b3',e.banera.b3,{num:1,min:1.1,step:0.5})}
+        <div class="field"><span class="lbl">Edad actual en horas</span><div class="formula" data-out="edadH"></div></div>
+      </div>
+      <div class="card"><h4>λ(t) · fallas por cada 1 000 h</h4><p class="sub" data-out="btSub"></p>
+        <div class="chart-box" style="height:320px"><canvas id="cBan" role="img" aria-label="Curva de la bañera del equipo"></canvas><div class="chart-msg" id="mBan" hidden></div></div>
+        <div class="legend-s" style="margin-top:8px"><span>Zonas: rodaje (mortalidad infantil), vida útil (fallas aleatorias) y desgaste.</span></div></div>
+      <div class="callout" data-out="btCall"></div>
+    </div>`;
+
+  const rcmBody=`<p class="desc">Responde las 7 preguntas del RCM (SAE JA1011) para cada modo de falla. El NPR prioriza y la consecuencia define el tipo de tarea.</p>
+    <div class="stack">
+      <ol class="q7">
+        <li><b>Funciones</b>¿Qué debe hacer el equipo?</li>
+        <li><b>Fallas funcionales</b>¿De qué forma deja de cumplirlo?</li>
+        <li><b>Modos de falla</b>¿Qué causa cada falla?</li>
+        <li><b>Efectos</b>¿Qué pasa cuando ocurre?</li>
+        <li><b>Consecuencias</b>¿En qué sentido importa?</li>
+        <li><b>Tareas proactivas</b>¿Qué se hace para prevenirla?</li>
+        <li><b>Acciones a falta de</b>¿Qué hacer si no hay tarea adecuada?</li>
+      </ol>
+      <div class="tbl-wrap">
+        <table class="rcm-tbl">
+          <thead><tr><th>N.°</th><th>Función</th><th>Falla funcional</th><th>Modo de falla</th><th>Efecto</th><th class="num" title="Severidad (1–10)">S</th><th class="num" title="Ocurrencia (1–10)">O</th><th class="num" title="Detección (1–10)">D</th><th class="num">NPR</th><th>Consecuencia</th><th>Tarea sugerida</th><th>Acción y frecuencia</th><th><span class="sr-only">Eliminar</span></th></tr></thead>
+          <tbody>${e.rcm.map((r,j)=>`<tr>
+            <td class="num idx mid">${j+1}</td>
+            <td>${ta(`rc-${j}-f`,`rcm.${j}.funcion`,r.funcion,'Función '+(j+1))}</td>
+            <td>${ta(`rc-${j}-ff`,`rcm.${j}.falla`,r.falla,'Falla funcional '+(j+1))}</td>
+            <td>${ta(`rc-${j}-m`,`rcm.${j}.modo`,r.modo,'Modo de falla '+(j+1))}</td>
+            <td>${ta(`rc-${j}-e`,`rcm.${j}.efecto`,r.efecto,'Efecto '+(j+1))}</td>
+            <td class="num mid">${numIn(`rc-${j}-S`,`rcm.${j}.S`,r.S,'w-sod','Severidad '+(j+1),1).replace('min="0"','min="1" max="10"')}</td>
+            <td class="num mid">${numIn(`rc-${j}-O`,`rcm.${j}.O`,r.O,'w-sod','Ocurrencia '+(j+1),1).replace('min="0"','min="1" max="10"')}</td>
+            <td class="num mid">${numIn(`rc-${j}-D`,`rcm.${j}.D`,r.D,'w-sod','Detección '+(j+1),1).replace('min="0"','min="1" max="10"')}</td>
+            <td class="num mid" id="npr-${j}"></td>
+            <td class="mid"><select id="rc-${j}-c" data-k="rcm.${j}.cons" aria-label="Consecuencia ${j+1}" style="min-width:150px">${CONS.map(([v,l])=>`<option value="${v}"${r.cons===v?' selected':''}>${l}</option>`).join('')}</select></td>
+            <td class="mid" id="tar-${j}"></td>
+            <td>${ta(`rc-${j}-a`,`rcm.${j}.accion`,r.accion,'Acción y frecuencia '+(j+1))}</td>
+            <td class="mid"><button type="button" class="btn-icon" data-act="del-rcm" data-i="${j}" aria-label="Eliminar modo de falla ${j+1}">${ICON.x}</button></td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+      <div class="tbl-actions"><button type="button" class="btn btn-sm" data-act="add-rcm">${ICON.plus} Agregar modo de falla</button><span class="hint">S, O y D en escala de 1 a 10. Criticidad: alta ≥ 200, media 100–199, baja &lt; 100.</span></div>
+      <div class="grid-2">
+        <div class="card"><h4>Prioridad por NPR</h4><p class="sub">Modos de falla ordenados de mayor a menor riesgo. Las marcas verticales indican 100 y 200.</p><div class="bars" id="nprBars"></div></div>
+        <div class="card"><h4>Resumen del plan</h4><p class="sub">Cantidad de modos por criticidad y por tipo de mantenimiento.</p><div class="stack" id="rcmSum"></div></div>
+      </div>
+    </div>`;
+
+  const oeeBody=`<p class="desc">Datos de producción de un periodo (por ejemplo, un mes). OEE = Disponibilidad × Rendimiento × Calidad.</p><div class="stack"><div class="params">${fld('Tiempo planificado (h)','oe-hp','oee.hp',e.oee.hp,{num:1,min:0,step:1})}${fld('Paradas por fallas (h)','oe-pf','oee.pf',e.oee.pf,{num:1,min:0,step:1})}${fld('Paradas planificadas y ajustes (h)','oe-ps','oee.ps',e.oee.ps,{num:1,min:0,step:1})}${fld('Velocidad ideal (unidades/h)','oe-ti','oee.ti',e.oee.ti,{num:1,min:0,step:1})}${fld('Unidades producidas','oe-pr','oee.pr',e.oee.pr,{num:1,min:0,step:1})}${fld('Unidades defectuosas','oe-df','oee.df',e.oee.df,{num:1,min:0,step:1})}${fld('Unidad de producto','oe-un','oee.un',e.oee.un)}</div><div class="stack" data-out="oeeRes"></div></div>`;
+  const prioBody=`<p class="desc">Modos de falla del RCM ordenados por NPR (S × O × D). Atiende primero los P1.</p><div class="grid-2"><div class="tbl-wrap" data-out="prioTbl"></div><div class="card"><h4>Matriz severidad × ocurrencia</h4><div data-out="prioMx"></div></div></div>`;
+  panel.innerHTML=ficha+`<div class="acc">
+    ${accItem('kpi','Confiabilidad','Indicadores del equipo',kpiBody)}
+    ${accItem('fallas','Datos de entrada','Registro de fallas',fallasBody)}
+    ${accItem('econ','Análisis de reemplazo','Vida económica: CAN y CAE',econBody)}
+    ${accItem('oee','Producción','OEE y capacidad productiva efectiva',oeeBody)}
+    ${accItem('banera','Ciclo de vida','Curva de la bañera',baneraBody)}
+    ${accItem('rcm','Mantenimiento centrado en la confiabilidad','Plan RCM del equipo',rcmBody)}
+    ${accItem('prio','Priorización','Cuadro de prioridades',prioBody)}
+  </div>`;
+  $$('textarea',panel).forEach(t=>{if(t.offsetParent) grow(t);});
+  mountCharts();
+  refresh();
+}
+function grow(t){t.style.height='auto'; t.style.height=(t.scrollHeight+2)+'px';}
+function resizeIn(el){if(!hasChart()||!el) return; $$('canvas',el).forEach(cv=>{const ch=Chart.getChart(cv); if(ch) ch.resize();});}
+
+/* ---------- Actualización de salidas ---------- */
+function out(key,html){$$(`[data-out="${key}"]`).forEach(el=>{el.innerHTML=html;});}
+function horizon(e,c){
+  const N=e.econ.filas.length; let h=Math.round(num(e.econ.h)); const auto=!(e.econ.h!=null&&e.econ.h!==''&&h>=1&&h<=N);
+  if(auto) h=c.ec.ok?c.ec.rows[c.ec.mCAE].n:Math.max(1,N);
+  return {h,auto,N};
+}
+function setKV(key,val,d){
+  const inp=$('#kv-'+key); if(!inp) return; const e=eq(), ov=e.kov&&e.kov[key], man=ov!=null&&ov!=='';
+  if(document.activeElement!==inp) inp.value=man?String(ov):(val===''?'':String(+num(val).toFixed(d)));
+  inp.classList.toggle('manual',man); const b=$('#kr-'+key); if(b) b.hidden=!man;
+}
+function setBV(key,val,d){
+  const inp=$('#bs-'+key); if(!inp) return; const e=eq(), ov=e.base&&e.base[key], man=ov!=null&&ov!=='';
+  if(document.activeElement!==inp) inp.value=man?String(ov):String(+num(val).toFixed(d));
+  inp.classList.toggle('manual',man); const b=$('#bb-'+key); if(b) b.hidden=!man;
+}
+function refresh(){
+  const all=state.equipos.map(calcAll);
+  if(state.cur>=state.equipos.length){renderTabs(all);renderResumen(all);return;}
+  const e=eq(), c=all[state.cur], k=c.k;
+  renderTabs(all);
+  out('nombre',esc(e.nombre||'Equipo '+(state.cur+1)));
+  out('codigo',esc(e.codigo||'—'));
+  const fase=FASES[c.bt.fase];
+  const vidaE=c.ec.ok?`Vida económica (CAE): año ${c.ec.rows[c.ec.mCAE].n}`:'Vida económica: sin datos';
+  const sA=aStatus(k.A);
+  out('chips',`${k.has?`<span class="pill ${sA.c}">${sA.i}Disponibilidad ${nf(k.A*100,1)} % · ${sA.t}</span>`:'<span class="pill neutral">Sin fallas registradas</span>'}
+    <span class="chip">${ICON.curve} Fase: ${fase.t}</span><span class="chip">${ICON.money} ${vidaE}</span>${e.area?`<span class="chip">${esc(e.area)}</span>`:''}`);
+  // Indicadores
+  const dash='—';
+  setKV('mtbf',k.has?k.mtbf:'',2);
+  setKV('mttr',k.has?k.mttr:'',2);
+  setKV('A',k.has?k.A*100:'',2);
+  out('pillA',pillA(k));
+  setKV('lam',k.has?k.lam:'',4);
+  out('lamK',k.has?`${nf(k.lam*1000,2)} fallas por cada 1 000 h`:'Sin fallas registradas');
+  setKV('R',k.has?k.R*100:'',2);
+  setKV('M',k.has?k.M*100:'',2);
+  out('Ms',`Reparar en t = ${fint(k.tR)} h · μ = ${nf(k.mu,4)} rep/h`);
+  out('Rs',`Para t = ${fint(num(e.tMision))} h de misión`);
+  out('f-mtbf',k.n?`ΣTBF ÷ n = ${fint(k.sTBF)} ÷ ${k.n}`:'ΣTBF ÷ n');
+  out('f-mttr',k.n?`ΣTTR ÷ n = ${nf(k.sTTR,1)} ÷ ${k.n}`:'ΣTTR ÷ n');
+  setBV('top',k.sTBF,1); setBV('tf',k.sTTR,1); setBV('nf',k.n,0);
+  out('baseF',k.n?`MTBF = operación ÷ fallas = ${nf(k.sTBF,1)} ÷ ${k.n} = <b>${nf(k.sTBF/k.n,1)} h</b> &nbsp;·&nbsp; MTTR = tiempo de fallas ÷ fallas = ${nf(k.sTTR,1)} ÷ ${k.n} = <b>${nf(k.sTTR/k.n,1)} h</b><br><span class="hint">Registro de fallas: ${k.nT} ${k.nT===1?'falla':'fallas'} · ${nf(k.tTBF,1)} h de operación · ${nf(k.tTTR,1)} h de reparación.</span>`:'Ingresa el número de fallas (o registra fallas) para calcular MTBF y MTTR.');
+  out('nF',`${k.n} ${k.n===1?'falla':'fallas'}`);
+  out('sTBF',fint(k.sTBF)); out('sTTR',nf(k.sTTR,1)); out('sC',fint(k.sC));
+  const nom=esc(e.nombre||'El equipo');
+  out('interp',k.n?`<ul>
+    <li><b>${nom}</b> falla en promedio cada <b>${nf(k.mtbf,1)} h</b> de operación y cada reparación toma <b>${nf(k.mttr,1)} h</b>.</li>
+    <li>Está disponible el <b>${nf(k.A*100,1)} %</b> del tiempo: nivel <b>${sA.t.toLowerCase()}</b> según el criterio de referencia.</li>
+    <li>La probabilidad de operar <b>${fint(num(e.tMision))} h</b> sin fallar es <b>${nf(k.R*100,1)} %</b>.</li>
+    <li>La probabilidad de reparar una falla en <b>${fint(k.tR)} h</b> o menos (mantenibilidad) es <b>${nf(k.M*100,1)} %</b>.</li>
+    <li>Estuvo <b>${nf(k.sTTR,1)} h</b> fuera de servicio por ${k.n} ${k.n===1?'falla':'fallas'}, con un costo de <b>${money(k.sC)}</b> (${money(k.sC/k.n)} por falla).</li>
+    ${k.peor?`<li>La falla más costosa fue <b>${esc(k.peor.modo||'sin nombre')}</b> (${money(num(k.peor.costo))}).</li>`:''}</ul>`
+    :'<p class="hint" style="margin-top:6px">Agrega al menos una falla con su TBF y TTR para ver la lectura.</p>');
+  // Resúmenes del acordeón
+  out('sum-kpi',k.has?`<span>MTBF <b class="mono">${nf(k.mtbf,1)} h</b></span><span>MTTR <b class="mono">${nf(k.mttr,1)} h</b></span><span class="pill ${sA.c}">${sA.i}${nf(k.A*100,1)} %</span>`:'<span class="pill neutral">Sin datos</span>');
+  out('sum-fallas',`<span><b>${k.n}</b> ${k.n===1?'falla':'fallas'}</span><span><b class="mono">${nf(k.sTTR,1)} h</b> de parada</span><span><b class="mono">${money(k.sC)}</b></span>`);
+  out('sum-banera',`<span class="pill ${fase.c}">${fase.t}</span>`);
+  const nAlta=c.rc.filter(r=>r.npr>=200).length;
+  out('sum-rcm',`<span><b>${e.rcm.length}</b> modos de falla</span>${nAlta?`<span class="pill crit">${ICON.crit}${nAlta} de criticidad alta</span>`:'<span class="pill good">'+ICON.ok+'Sin criticidad alta</span>'}`);
+  const best=all.reduce((b,x,ix)=>x.k.n&&(b<0||x.k.A>all[b].k.A)?ix:b,-1);
+  out('sum-comp',best>=0?`<span>Mayor disponibilidad: <b>${esc(state.equipos[best].nombre)}</b></span>`:'');
+  // Vida económica (flujo)
+  renderEcon(e,c);
+  // Bañera
+  const bt=c.bt;
+  out('edadH',`${nf(num(e.edad),1)} años × ${fint(num(e.horasAnio))} h = ${fint(bt.edadH)} h`);
+  out('btSub',bt.err.length?'':`λ₀ = 1 ÷ MTBF = ${nf(bt.lam0*1000,2)} fallas por cada 1 000 h. La línea vertical marca la edad actual del equipo.`);
+  out('btCall',bt.err.length?`${ICON.warn}<div><p>${bt.err.join(' ')}</p></div>`
+    :`${ICON.curve}<div><p>Con ${fint(bt.edadH)} h de operación, el equipo está en la fase de <span class="pill ${fase.c}">${fase.t}</span> con λ(t) ≈ <b>${nf(bt.hNow,2)}</b> fallas por cada 1 000 h.</p><p>${fase.txt}</p></div>`);
+  // RCM
+  c.rc.forEach((r,j)=>{
+    const np=$('#npr-'+j), tt=$('#tar-'+j);
+    if(np) np.innerHTML=`<span class="pill ${r.cr.c}" title="Criticidad ${r.cr.t.toLowerCase()}">${r.npr} · ${r.cr.t}</span>`;
+    if(tt) tt.innerHTML=`<div class="task"><b>${TAREAS[r.t].t}</b><span class="chip" style="align-self:flex-start">${TAREAS[r.t].tipo}</span></div>`;
+  });
+  $$('input.w-sod').forEach(inp=>{const v=num(inp.value); inp.classList.toggle('bad',inp.value!==''&&(v<1||v>10));});
+  renderRcmSide(e,c);
+  renderOEE(e,c); renderPrio(e,c); out('recs',recHTML(recs(e,c)));
+  renderComp(all);
+  updateCharts(c,e);
+}
+
+function renderEcon(e,c){
+  const ec=c.ec, rows=ec.rows, I0=num(e.econ.I);
+  const hz=horizon(e,c);
+  out('fs1',`I = ${money(I0)} · i = ${nf(num(e.econ.i),1)} %`);
+  out('fs2',`n = ${hz.h} ${hz.h===1?'año':'años'}`);
+  out('fs3',ec.ok?`mín. en el año ${rows[ec.mCAN].n}`:'—');
+  out('fs4',ec.ok?`mín. en el año ${rows[ec.mCAE].n}`:'—');
+  out('fs5',ec.ok?`reemplazo en el año ${rows[ec.mCAE].n}`:'—');
+  out('stepTxt',`Paso ${state.step} de 5`);
+  out('sum-econ',ec.ok?`<span class="chip">CAN: año ${rows[ec.mCAN].n}</span><span class="chip">CAE: año ${rows[ec.mCAE].n}</span>`:'<span class="pill neutral">Sin datos</span>');
+  e.econ.filas.forEach((r,j)=>{const el=$('#om-'+j); if(el) el.textContent=fint(num(r.O)+num(r.M));});
+  const hs=$('#ec-h'); if(hs){hs.max=hz.N; if(hz.auto||+hs.value!==hz.h) hs.value=hz.h;}
+  out('hzTxt',`n = ${hz.h} ${hz.h===1?'año':'años'}${hz.auto?' (vida económica)':''}`);
+  renderFlujo(e,hz.h);
+  out('cfH','Horizonte n = '+hz.h+(hz.h===1?' año':' años')+' (se cambia en el paso 2)');
+  cfStack($('#cfCAN'),e,c,hz.h,'can'); cfStack($('#cfCAE'),e,c,hz.h,'cae');
+  const t3=$('#canBody');
+  if(t3) t3.innerHTML=rows.map((r,j)=>`<tr${j===ec.mCAN?' class="is-min"':''}><td class="num idx">${r.n}</td><td class="num">${fint(r.capNomTot)}</td><td class="num">${fint(r.omAcc)}</td><td class="num">${fint(r.totN)}</td><td class="num"><b>${fint(r.can)}</b>${j===ec.mCAN?'<span class="tag-min">mín.</span>':''}</td></tr>`).join('');
+  const t4=$('#caeBody');
+  if(t4) t4.innerHTML=rows.map((r,j)=>`<tr${j===ec.mCAE?' class="is-min"':''}><td class="num idx">${r.n}</td><td class="num">${fint(r.vp)}</td><td class="num">${nf(r.crf,4)}</td><td class="num"><b>${fint(r.cae)}</b>${j===ec.mCAE?'<span class="tag-min">mín.</span>':''}</td></tr>`).join('');
+  renderDecision(e,c);
+}
+
+function renderFlujo(e,h){
+  const dg=$('#cfDiagram'), tb=$('#cfTable'), rs=$('#cfRes'); if(!dg) return;
+  const I0=num(e.econ.I), i=num(e.econ.i)/100, F=e.econ.filas;
+  if(!(I0>0)||!F.length||h<1){dg.innerHTML='<p class="hint" style="padding:12px">Ingresa la inversión y al menos un año de costos.</p>'; tb.innerHTML=''; rs.innerHTML=''; return;}
+  const cols=[];
+  for(let j=0;j<=h;j++){
+    const r=F[j-1]||{}; const O=j?num(r.O):0, M=j?num(r.M):0, VR=j===h?num(F[h-1].T):0, inv=j===0?I0:0;
+    const neto=-inv-O-M+VR, fac=Math.pow(1+i,-j);
+    cols.push({j,inv,O,M,VR,neto,fac,vp:neto*fac});
+  }
+  const sumN=cols.reduce((a,x)=>a+x.neto,0), sumVP=cols.reduce((a,x)=>a+x.vp,0);
+  const pvf=Math.pow(1+i,h), crf=i>0?i*pvf/(pvf-1):1/h;
+  // Diagrama de flujo de caja
+  const cw=dg.clientWidth; const W=Math.round(clamp(cw>0?cw-18:900,560,1400)), x0=46, x1=W-34;
+  const mx=Math.max(I0,...cols.map(x=>x.O+x.M+x.inv),...cols.map(x=>x.VR));
+  const sc=150/mx, xs=j=>x0+(x1-x0)*j/h;
+  const upMax=Math.max(0,...cols.map(x=>x.VR>0?Math.max(12,x.VR*sc):0));
+  const dnMax=Math.max(0,...cols.map(x=>{const g=x.inv+x.O+x.M; return g>0?Math.max(12,g*sc):0;}));
+  const y0=Math.round(upMax?upMax+40:30), H=Math.round(y0+dnMax+34);
+  const short=v=>v>=1000?nf(v/1000,v<10000?1:0)+' mil':fint(v);
+  const arrow=(X,ya,yb,col)=>{const d=yb>ya?1:-1; return `<line x1="${X}" y1="${ya}" x2="${X}" y2="${yb-d*7}" style="stroke:${col}" stroke-width="3"/><polygon points="${X-6},${yb-d*9} ${X+6},${yb-d*9} ${X},${yb}" style="fill:${col}"/>`;};
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Diagrama de flujo de caja para un horizonte de ${h} años">`;
+  s+=`<line x1="${x0-24}" y1="${y0}" x2="${x1+22}" y2="${y0}" style="stroke:var(--ink-2)" stroke-width="1.5"/>`;
+  cols.forEach(x=>{
+    const X=xs(x.j), egr=x.inv+x.O+x.M;
+    s+=`<line x1="${X}" y1="${y0-5}" x2="${X}" y2="${y0+5}" style="stroke:var(--ink-2)" stroke-width="1.5"/>`;
+    s+=`<text x="${X+7}" y="${y0-8}" class="cf-yr">${x.j}</text>`;
+    if(egr>0){const L=Math.max(12,egr*sc); s+=arrow(X,y0+3,y0+3+L,'var(--s2)')+`<text x="${X}" y="${y0+L+20}" text-anchor="middle" class="cf-lb">−${short(egr)}</text>`;}
+    if(x.VR>0){const L=Math.max(12,x.VR*sc); s+=arrow(X,y0-3,y0-3-L,'var(--s1)')+`<text x="${X}" y="${y0-L-12}" text-anchor="middle" class="cf-lb">+${short(x.VR)}</text>`;}
+  });
+  s+=`<text x="${x0-24}" y="${y0+22}" class="cf-yr">Año</text></svg>`;
+  dg.innerHTML=s;
+  // Tabla del flujo
+  const sgn=v=>Math.abs(v)<0.5?'<span class="muted">—</span>':(v<0?'−':'+')+fint(Math.abs(v));
+  const row=(lbl,f,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${lbl}</td>${cols.map(x=>`<td class="num">${f(x)}</td>`).join('')}</tr>`;
+  tb.innerHTML=`<thead><tr><th>Concepto (S/)</th>${cols.map(x=>`<th class="num">Año ${x.j}</th>`).join('')}</tr></thead><tbody>
+    ${row('Inversión (I)',x=>sgn(-x.inv))}
+    ${row('Costo de operación (O)',x=>sgn(-x.O))}
+    ${row('Costo de mantenimiento (M)',x=>sgn(-x.M))}
+    ${row('Valor de reventa (VR)',x=>sgn(x.VR))}
+    ${row('Flujo neto',x=>sgn(x.neto),'tr-strong')}
+    ${row('Factor (1 + i)<sup>−j</sup>',x=>nf(x.fac,4))}
+    ${row('Valor presente',x=>sgn(x.vp),'tr-strong')}</tbody>
+    <tfoot><tr><td>Totales</td><td class="num" colspan="${cols.length}">Suma nominal: ${sgn(sumN)} · Suma en valor presente: ${sgn(sumVP)}</td></tr></tfoot>`;
+  // Resultados del horizonte
+  rs.innerHTML=`<div class="res-card"><p class="eyebrow">CAN(${h})</p><p class="res-v">${money(-sumN/h)}<small>por año</small></p><p class="res-f">|Suma nominal| ÷ n = ${fint(-sumN)} ÷ ${h}</p></div>
+    <div class="res-card"><p class="eyebrow">CAE(${h})</p><p class="res-v">${money(-sumVP*crf)}<small>por año</small></p><p class="res-f">|VP| × FRC = ${fint(-sumVP)} × ${nf(crf,4)}</p></div>
+    <div class="res-card"><p class="eyebrow">FRC(${nf(i*100,1)} %; ${h})</p><p class="res-v">${nf(crf,4)}</p><p class="res-f">i(1+i)<sup>n</sup> ÷ [(1+i)<sup>n</sup> − 1]</p></div>`;
+}
+
+function renderDecision(e,c){
+  const box=$('#decRes'), tr=$('#lifeTrack'); if(!box) return; const ec=c.ec;
+  if(!ec.ok){box.innerHTML=''; tr.innerHTML='<p class="hint">Ingresa la inversión y los costos por año.</p>'; out('econCall',`${ICON.info}<div><p>Ingresa la inversión inicial y al menos un año de costos para calcular la vida económica.</p></div>`); return;}
+  const a=ec.rows[ec.mCAN], b=ec.rows[ec.mCAE], edad=num(e.edad), falta=b.n-edad;
+  const ok=falta>0.05;
+  box.innerHTML=`<div class="res-card"><p class="eyebrow">Vida económica según CAN</p><p class="res-v">Año ${a.n}</p><p class="res-f">${money(a.can)} por año</p></div>
+    <div class="res-card"><p class="eyebrow">Vida económica según CAE</p><p class="res-v">Año ${b.n}</p><p class="res-f">${money(b.cae)} por año</p></div>
+    <div class="res-card"><p class="eyebrow">Edad actual</p><p class="res-v">${nf(edad,1)}<small>años</small></p><p class="res-f">${fint(edad*num(e.horasAnio))} h de operación</p></div>
+    <div class="res-card"><p class="eyebrow">Decisión</p><p class="res-v" style="font-size:22px">${ok?`Reemplazar al cumplir ${b.n} años`:'Evaluar el reemplazo ahora'}</p><p>${ok?`<span class="pill good">${ICON.ok}Faltan ≈ ${nf(falta,1)} años</span>`:`<span class="pill warn">${ICON.warn}Vida económica cumplida</span>`}</p></div>`;
+  const N=Math.max(ec.rows.length,Math.ceil(edad));
+  const pos=v=>clamp(v/N*100,0,100);
+  const mk=(v,col,txt,row)=>{const p=pos(v), tx=p<14?'0':p>86?'-100%':'-50%'; return `<span class="life-mk" style="left:${p}%;background:${col}"></span><span class="life-lb ${row}" style="left:${p}%;transform:translateX(${tx})"><i style="background:${col}"></i>${txt}</span>`;};
+  let ticks=''; for(let t=0;t<=N;t++) ticks+=`<span class="life-tk" style="left:${pos(t)}%">${t}</span>`;
+  tr.innerHTML=`<div class="life"><div class="life-fill" style="width:${pos(edad)}%"></div>${ticks}
+    ${mk(b.n,'var(--accent)','Vida económica CAE · año '+b.n,'r1')}${mk(a.n,'var(--ink-2)','Vida económica CAN · año '+a.n,'r2')}${mk(edad,'var(--s1)','Edad actual · '+nf(edad,1)+' años','r3')}</div>`;
+  out('econCall',`${ICON.money}<div><p>Vida económica: <b>año ${a.n}</b> según CAN (${money(a.can)} por año) y <b>año ${b.n}</b> según CAE (${money(b.cae)} por año). El CAE considera la tasa de ${nf(num(e.econ.i),1)} %, por eso es el criterio recomendado para decidir el reemplazo.</p>
+    <p>${ok?`Con ${nf(edad,1)} años de edad, al equipo le quedan unos <b>${nf(falta,1)} años</b> para llegar a su vida económica.`:`Con ${nf(edad,1)} años de edad, el equipo <b>ya alcanzó su vida económica</b>: conviene evaluar su reemplazo.`}</p></div>`);
+}
+
+function renderRcmSide(e,c){
+  const bars=$('#nprBars'), sum=$('#rcmSum'); if(!bars||!sum) return;
+  const rows=e.rcm.map((r,j)=>({name:r.modo||'Modo '+(j+1),...c.rc[j]})).sort((a,b)=>b.npr-a.npr);
+  const max=Math.max(250,...rows.map(r=>r.npr));
+  const col={crit:'var(--crit)',warn:'var(--warn)',good:'var(--good)'};
+  bars.innerHTML=rows.length?rows.map(r=>`<div class="bar-row"><span class="bar-name">${esc(r.name)}</span>
+    <span class="bar-track" aria-hidden="true"><i style="width:${(r.npr/max*100).toFixed(1)}%;background:${col[r.cr.c]}"></i><span class="thr" style="left:${(100/max*100).toFixed(1)}%"></span><span class="thr" style="left:${(200/max*100).toFixed(1)}%"></span></span>
+    <span class="bar-val">${r.npr}<span class="pill ${r.cr.c}">${r.cr.t}</span></span></div>`).join('')
+    :'<p class="hint">Agrega un modo de falla para ver la prioridad.</p>';
+  const cnt={alta:0,media:0,baja:0}, tipos={};
+  c.rc.forEach(r=>{cnt[r.cr.k]++; const t=TAREAS[r.t].tipo; tipos[t]=(tipos[t]||0)+1;});
+  sum.innerHTML=`<div class="sum-grid">
+    <div class="sum-cell"><div class="n">${cnt.alta}</div><div class="l"><span class="pill crit">${ICON.crit}Criticidad alta</span></div></div>
+    <div class="sum-cell"><div class="n">${cnt.media}</div><div class="l"><span class="pill warn">${ICON.warn}Criticidad media</span></div></div>
+    <div class="sum-cell"><div class="n">${cnt.baja}</div><div class="l"><span class="pill good">${ICON.ok}Criticidad baja</span></div></div></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Tipo de mantenimiento</th><th>Tarea RCM</th><th class="num">Modos</th></tr></thead><tbody>
+    ${['Predictivo','Preventivo','Detectivo','Mejorativo','Correctivo'].map(t=>{const tareas=Object.values(TAREAS).filter(x=>x.tipo===t).map(x=>x.t).join(' / '); return `<tr><td>${t}</td><td style="color:var(--ink-2)">${tareas}</td><td class="num">${tipos[t]||0}</td></tr>`;}).join('')}
+    </tbody></table></div>`;
+}
+function renderComp(all){
+  const body=$('#compBody'); if(!body) return;
+  body.innerHTML=state.equipos.map((e,i)=>{const c=all[i], k=c.k; const s=aStatus(k.A); const f=FASES[c.bt.fase];
+    const alta=c.rc.filter(r=>r.npr>=200).length;
+    return `<tr><td><button type="button" class="comp-name" data-tab="${i}">${esc(e.nombre||'Equipo '+(i+1))}</button><div class="t-code">${esc(e.codigo)}</div></td>
+      <td class="num">${k.has?nf(k.sTBF,1):'—'}</td><td class="num">${k.has?nf(k.sTTR,1):'—'}</td><td class="num">${k.has?k.n:'—'}</td><td class="num">${k.has?nf(k.mtbf,1):'—'}</td><td class="num">${k.has?nf(k.mttr,1):'—'}</td>
+      <td>${k.has?`<span class="mono">${nf(k.A*100,1)} %</span> <span class="pill ${s.c}">${s.i}${s.t}</span>`:'<span class="pill neutral">Sin datos</span>'}</td>
+      <td class="num">${k.has?nf(k.lam*1000,2):'—'}</td><td class="num">${money(k.sC)}</td>
+      <td>${c.ec.ok?`CAN: año ${c.ec.rows[c.ec.mCAN].n} · CAE: año ${c.ec.rows[c.ec.mCAE].n}`:'—'}</td>
+      <td><span class="pill ${f.c}">${f.t}</span></td><td class="num">${alta}</td></tr>`;}).join('');
+}
+
+/* ---------- Gráficos ---------- */
+let charts={}, TH=null;
+const hasChart=()=>typeof window.Chart!=='undefined';
+function theme(){return {ink:cssv('--ink'),ink2:cssv('--ink-2'),muted:cssv('--muted'),grid:cssv('--chart-grid'),axis:cssv('--chart-axis'),surface:cssv('--surface'),s1:cssv('--s1'),s2:cssv('--s2'),s3:cssv('--s3'),z1:cssv('--z1'),z2:cssv('--z2'),z3:cssv('--z3'),font:"'Barlow','Segoe UI',system-ui,sans-serif"};}
+function haloText(ctx,txt,x,y,T){ctx.lineWidth=4; ctx.strokeStyle=T.surface; ctx.lineJoin='round'; ctx.strokeText(txt,x,y); ctx.fillText(txt,x,y);}
+const refPlugin={id:'refs',afterDatasetsDraw(chart,args,o){
+  if(!o||!o.items||!o.items.length) return; const {ctx,chartArea:a,scales}=chart; const T=TH;
+  ctx.save();
+  o.items.forEach(it=>{
+    ctx.strokeStyle=it.color; ctx.lineWidth=1.5; ctx.setLineDash(it.dash||[]);
+    ctx.font=`600 12px ${T.font}`; ctx.fillStyle=it.color;
+    if(it.x!=null){const px=scales.x.getPixelForValue(it.x); if(px<a.left-1||px>a.right+1) return;
+      ctx.beginPath(); ctx.moveTo(px,a.top); ctx.lineTo(px,a.bottom); ctx.stroke(); ctx.setLineDash([]);
+      const w=ctx.measureText(it.label).width; const right=px+8+w>a.right; ctx.textAlign=right?'right':'left'; ctx.textBaseline='top';
+      haloText(ctx,it.label,right?px-8:px+8,a.top+6+(it.row||0)*18,T);}
+    else if(it.y!=null){const py=scales.y.getPixelForValue(it.y); if(py<a.top||py>a.bottom) return;
+      ctx.beginPath(); ctx.moveTo(a.left,py); ctx.lineTo(a.right,py); ctx.stroke(); ctx.setLineDash([]);
+      ctx.textAlign='right'; ctx.textBaseline='bottom'; haloText(ctx,it.label,a.right-6,py-4,T);}
+  });
+  ctx.restore();}};
+const zonePlugin={id:'zones',
+  beforeDatasetsDraw(chart,args,o){if(!o||!o.items) return; const {ctx,chartArea:a,scales:{x}}=chart; ctx.save();
+    o.items.forEach(z=>{const x1=Math.max(a.left,x.getPixelForValue(z.from)), x2=Math.min(a.right,x.getPixelForValue(z.to)); if(x2>x1){ctx.fillStyle=z.color; ctx.fillRect(x1,a.top,x2-x1,a.bottom-a.top);}}); ctx.restore();},
+  afterDatasetsDraw(chart,args,o){if(!o||!o.items) return; const {ctx,chartArea:a,scales:{x}}=chart; const T=TH; ctx.save();
+    ctx.font=`600 12px ${T.font}`; ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.fillStyle=T.ink2;
+    o.items.forEach(z=>{const x1=Math.max(a.left,x.getPixelForValue(z.from)), x2=Math.min(a.right,x.getPixelForValue(z.to)); const w=ctx.measureText(z.label).width;
+      if(x2-x1>w+10) haloText(ctx,z.label,(x1+x2)/2,a.bottom-8,T);}); ctx.restore();}};
+const minPlugin={id:'minlabel',afterDatasetsDraw(chart,args,o){
+  if(!o||o.index==null||o.index<0) return; const meta=chart.getDatasetMeta(0); const p=meta.data[o.index]; if(!p) return;
+  const {ctx,chartArea:a}=chart; const T=TH; ctx.save(); ctx.font=`600 12px ${T.font}`; ctx.fillStyle=T.ink; ctx.textBaseline='bottom';
+  const w=ctx.measureText(o.text).width; let x=p.x; let align='center'; if(x-w/2<a.left){x=a.left+2;align='left';} else if(x+w/2>a.right){x=a.right-2;align='right';}
+  ctx.textAlign=align; haloText(ctx,o.text,x,p.y-12,T); ctx.restore();}};
+
+function baseOptions(T,{xTitle,yTitle,linear,yFmt,xFmt,legend,yMin,yMax}){
+  const xt={color:T.muted,padding:6,maxRotation:0,autoSkip:true,font:{size:12}}; if(xFmt) xt.callback=xFmt;
+  const yt={color:T.muted,padding:8,font:{size:12}}; if(yFmt) yt.callback=yFmt;
+  const o={responsive:true,maintainAspectRatio:false,animation:false,
+    interaction:{mode:'index',intersect:false,axis:'x'},
+    layout:{padding:{top:10,right:10,left:2}},
+    plugins:{legend:{display:!!legend,position:'top',align:'start',labels:{color:T.ink2,boxWidth:18,boxHeight:2,padding:12,font:{size:12}}},
+      tooltip:{backgroundColor:T.surface,titleColor:T.ink,bodyColor:T.ink2,borderColor:T.axis,borderWidth:1,padding:10,cornerRadius:8,boxWidth:10,boxHeight:2,titleFont:{weight:'600'}}},
+    scales:{x:{type:linear?'linear':'category',title:{display:!!xTitle,text:xTitle,color:T.muted,font:{size:12}},grid:{color:T.grid,drawTicks:false},border:{color:T.axis},ticks:xt},
+      y:{title:{display:!!yTitle,text:yTitle,color:T.muted,font:{size:12}},grid:{color:T.grid,drawTicks:false},border:{display:false},ticks:yt}}};
+  if(yMin!=null) o.scales.y.min=yMin; if(yMax!=null) o.scales.y.max=yMax;
+  return o;
+}
+const moneyTick=v=>Math.abs(v)>=1000?'S/ '+nf(v/1000,0)+' mil':'S/ '+fint(v);
+function lineDs(label,color,width,extra){return Object.assign({label,data:[],borderColor:color,backgroundColor:color,borderWidth:width,pointRadius:0,pointHoverRadius:5,pointHoverBorderWidth:2,pointHoverBorderColor:TH.surface,tension:0.25,fill:false},extra||{});}
+function econChart(id,T,labels){
+  const o=baseOptions(T,{xTitle:'Años de uso (n)',yTitle:'Costo anual (S/)',yFmt:moneyTick,legend:true});
+  o.plugins.tooltip.callbacks={title:it=>'Año '+it[0].label,label:it=>`${it.dataset.label}: ${money(it.parsed.y)}`};
+  return new Chart($(id),{type:'line',data:{labels:[],datasets:[lineDs(labels[0],T.s1,2.5),lineDs(labels[1],T.s2,1.5),lineDs(labels[2],T.s3,1.5)]},options:o});
+}
+function mountCharts(){
+  Object.values(charts).forEach(c=>{try{c.destroy();}catch(e){}}); charts={};
+  if(!hasChart()){['mRel','mMan','mCAN','mCAE','mBan'].forEach(id=>{const m=$('#'+id); if(m){m.hidden=false; m.textContent='No se pudo cargar la librería de gráficos. Revisa tu conexión a internet; las tablas sí muestran todos los valores.';}}); return;}
+  TH=theme(); const T=TH;
+  Chart.defaults.font.family=T.font; Chart.defaults.color=T.muted;
+  if(!$('#cRel')) return;
+  const oR=baseOptions(T,{xTitle:'Tiempo de operación t (h)',yTitle:'R(t) (%)',linear:true,yFmt:v=>v+' %',xFmt:v=>fint(v),yMin:0,yMax:100});
+  oR.plugins.tooltip.callbacks={title:it=>'t = '+fint(it[0].parsed.x)+' h',label:it=>'R(t) = '+nf(it.parsed.y,1)+' %'};
+  oR.plugins.tooltip.displayColors=false;
+  charts.rel=new Chart($('#cRel'),{type:'line',data:{datasets:[lineDs('R(t)',T.s1,2,{fill:'origin',backgroundColor:alpha(T.s1,.12),tension:0})]},options:oR});
+  const oM=baseOptions(T,{xTitle:'Tiempo de reparación t (h)',yTitle:'M(t) (%)',linear:true,yFmt:v=>v+' %',xFmt:v=>fint(v),yMin:0,yMax:100});
+  oM.plugins.tooltip.callbacks={title:it=>'t = '+nf(it[0].parsed.x,1)+' h',label:it=>'M(t) = '+nf(it.parsed.y,1)+' %'};
+  oM.plugins.tooltip.displayColors=false;
+  charts.man=new Chart($('#cMan'),{type:'line',data:{datasets:[lineDs('M(t)',T.s3,2,{fill:'origin',backgroundColor:alpha(T.s3,.12),tension:0})]},options:oM});
+  charts.can=econChart('#cCAN',T,['CAN total','Costo de capital (I − VR) ÷ n','Costo promedio de O + M']);
+  charts.cae=econChart('#cCAE',T,['CAE total','Costo de capital equivalente','Costo equivalente de O + M']);
+  const oB=baseOptions(T,{xTitle:'Horas de operación (h)',yTitle:'λ(t) (fallas/1 000 h)',linear:true,xFmt:v=>fint(v),yFmt:v=>nf(v,v<1?2:1),yMin:0});
+  oB.interaction={mode:'nearest',intersect:false,axis:'x'};
+  oB.plugins.tooltip.callbacks={title:it=>fint(it[0].parsed.x)+' h',label:it=>'λ(t) = '+nf(it.parsed.y,2)+' fallas/1 000 h'};
+  oB.plugins.tooltip.displayColors=false;
+  charts.ban=new Chart($('#cBan'),{type:'line',data:{datasets:[lineDs('λ(t)',T.s1,2,{tension:0})]},options:oB});
+}
+function updateCharts(c,e){
+  if(!hasChart()||!charts.rel) return; const T=TH, k=c.k;
+  // R(t)
+  const mRel=$('#mRel');
+  if(k.has&&k.mtbf>0){
+    const tMax=Math.max(3*k.mtbf,num(e.tMision)*1.25); const pts=[];
+    for(let s=0;s<=90;s++){const t=tMax*s/90; pts.push({x:t,y:Math.exp(-k.lam*t)*100});}
+    charts.rel.data.datasets[0].data=pts; charts.rel.options.scales.x.min=0; charts.rel.options.scales.x.max=tMax;
+    charts.rel.options.plugins.refs={items:[{x:num(e.tMision),color:T.ink,dash:[4,4],label:`t = ${fint(num(e.tMision))} h → R = ${nf(k.R*100,1)} %`},{x:k.mtbf,color:T.ink2,dash:[2,3],row:1,label:`MTBF = ${nf(k.mtbf,0)} h → R = 36.8 %`}]};
+    mRel.hidden=true;
+  } else {charts.rel.data.datasets[0].data=[]; charts.rel.options.plugins.refs={items:[]}; mRel.hidden=false; mRel.textContent='Registra fallas para ver la curva.';}
+  charts.rel.update('none');
+  // M(t)
+  const mMan=$('#mMan');
+  if(charts.man){
+    if(k.has&&k.mttr>0){
+      const tMax=Math.max(3*k.mttr,k.tR*1.25), pts=[];
+      for(let s=0;s<=90;s++){const t=tMax*s/90; pts.push({x:t,y:(1-Math.exp(-t/k.mttr))*100});}
+      charts.man.data.datasets[0].data=pts; charts.man.options.scales.x.min=0; charts.man.options.scales.x.max=tMax;
+      charts.man.options.plugins.refs={items:[{x:k.tR,color:T.ink,dash:[4,4],label:`t = ${fint(k.tR)} h → M = ${nf(k.M*100,1)} %`},{x:k.mttr,color:T.ink2,dash:[2,3],row:1,label:`MTTR = ${nf(k.mttr,1)} h → M = 63.2 %`}]};
+      mMan.hidden=true;
+    } else {charts.man.data.datasets[0].data=[]; charts.man.options.plugins.refs={items:[]}; mMan.hidden=false; mMan.textContent='Registra fallas para ver la curva.';}
+    charts.man.update('none');
+  }
+  // CAN y CAE
+  const rows=c.ec.rows, labels=rows.map(r=>String(r.n));
+  [['can','mCAN','capN','omN','mCAN'],['cae','mCAE','capE','omE','mCAE']].forEach(([key,msgId,cap,om,mi])=>{
+    const ch=charts[key], m=$('#'+msgId);
+    if(!c.ec.ok){ch.data.labels=[]; ch.data.datasets.forEach(d=>d.data=[]); ch.options.plugins.minlabel={index:-1}; m.hidden=false; m.textContent='Ingresa la inversión y los costos por año.'; ch.update('none'); return;}
+    m.hidden=true; const idx=c.ec[mi];
+    ch.data.labels=labels;
+    ch.data.datasets[0].data=rows.map(r=>r[key]);
+    ch.data.datasets[1].data=rows.map(r=>r[cap]);
+    ch.data.datasets[2].data=rows.map(r=>r[om]);
+    ch.data.datasets[0].pointRadius=rows.map((r,j)=>j===idx?6:0);
+    ch.data.datasets[0].pointBorderColor=T.surface; ch.data.datasets[0].pointBorderWidth=2;
+    ch.options.plugins.minlabel={index:idx,text:`Vida económica: año ${rows[idx].n} · ${money(rows[idx][key])}`};
+    ch.update('none');
+  });
+  // Bañera
+  const bt=c.bt, mB=$('#mBan');
+  if(bt.err.length){charts.ban.data.datasets[0].data=[]; charts.ban.options.plugins.zones={items:[]}; charts.ban.options.plugins.refs={items:[]}; mB.hidden=false; mB.textContent=bt.err.join(' ');}
+  else{
+    mB.hidden=true;
+    charts.ban.data.datasets[0].data=bt.pts;
+    charts.ban.options.scales.x.min=0; charts.ban.options.scales.x.max=bt.tEnd; charts.ban.options.scales.y.max=bt.yMax;
+    charts.ban.options.plugins.zones={items:[{from:0,to:bt.tr,color:T.z1,label:'Rodaje'},{from:bt.tr,to:bt.td,color:T.z2,label:'Vida útil'},{from:bt.td,to:bt.tEnd,color:T.z3,label:'Desgaste'}]};
+    charts.ban.options.plugins.refs={items:[{x:bt.edadH,color:T.ink,dash:[4,4],label:`Edad actual: ${fint(bt.edadH)} h`},{y:bt.lam0*1000,color:T.ink2,dash:[2,3],label:`λ₀ = ${nf(bt.lam0*1000,2)}`}]};
+  }
+  charts.ban.update('none');
+}
+
+/* ---------- OEE, prioridades, flujos CAN/CAE y resumen ---------- */
+const pc=(c,t)=>`<span class="pill ${c}">${t}</span>`;
+const recHTML=l=>'<ul class="recs">'+l.map(([i,c,t])=>`<li>${pc(c,i)} ${t}</li>`).join('')+'</ul>';
+const resTab=()=>{const N=state.equipos.length,on=state.cur===N,ab=$('#addEq');if(ab){ab.disabled=N>=8;$('#eqCount').textContent=N+' de 8 equipos';}return `<button type="button" role="tab" class="tab" id="tab-${N}" aria-selected="${on}" aria-controls="panel" tabindex="${on?0:-1}" data-tab="${N}"><span class="tab-thumb"><svg viewBox="0 0 92 60" aria-hidden="true"><rect x="18" y="24" width="16" height="24" rx="2" fill="#4CC24C"/><rect x="38" y="14" width="16" height="34" rx="2" fill="#F2B200"/><rect x="58" y="32" width="16" height="16" rx="2" fill="#D03B3B"/></svg></span><span class="tab-txt"><span class="t-name">Resumen</span><span class="t-code">Semáforo, CAN/CAE y prioridades</span></span></button>`;};
+function matriz(modes){let h='<div class="mx" role="img" aria-label="Matriz de prioridad: severidad por ocurrencia">';
+  for(let s=10;s>=1;s--){h+=`<b>${s}</b>`;for(let o=1;o<=10;o++){h+=`<i class="${critOf(s*o*5).c}">${modes.filter(x=>x.S===s&&x.O===o).map(x=>`<u class="${x.cr.c}">${x.n}</u>`).join('')}</i>`;}}
+  return h+'<span></span>'+[1,2,3,4,5,6,7,8,9,10].map(o=>`<b>${o}</b>`).join('')+'</div><p class="hint" style="margin-top:8px">Filas: severidad (S). Columnas: ocurrencia (O). El fondo usa D = 5; los números son los modos de falla con su NPR real.</p>';}
+function renderOEE(e,c){const o=c.o,k=c.k,s=oeeSt(o.E),u=esc(e.oee.un||'unid.');
+  const kp=(l,v,f)=>`<div class="kpi"><p class="kpi-l">${l}</p><p class="kpi-v">${nf(v*100,1)}<small>%</small></p><p class="kpi-f">${f}</p></div>`;
+  const bar=(l,v,col)=>`<div class="bar-row"><span class="bar-name">${l}</span><span class="bar-track" aria-hidden="true"><i style="width:${o.cap>0?clamp(v/o.cap*100,0,100):0}%;background:${col}"></i></span><span class="bar-val">${fint(Math.max(0,v))} ${u}</span></div>`;
+  out('sum-oee',`<span class="pill ${s}">OEE ${nf(o.E*100,1)} %</span>`);
+  out('oeeRes',`<div class="kpis">${kp('Disponibilidad',o.D,'(planificado − paradas) ÷ planificado')}${kp('Rendimiento',o.R,'producidas ÷ (operativo × ideal)')}${kp('Calidad',o.Q,'buenas ÷ producidas')}
+    <div class="kpi"><p class="kpi-l">OEE ${pc(s,{good:'Bueno',warn:'Regular',crit:'Bajo'}[s])}</p><p class="kpi-v">${nf(o.E*100,1)}<small>%</small></p><p class="kpi-f">OEE = D × R × C · referencia: 85 %</p></div></div>
+    ${o.R>1.05?`<div class="callout">${ICON.warn}<div><p>El rendimiento supera 100 %: revisa la velocidad ideal o las unidades producidas.</p></div></div>`:''}
+    <div class="card"><h4>Capacidad productiva efectiva</h4><p class="sub">De la capacidad teórica del periodo a lo que salió bueno. Según MTBF y MTTR se esperan ≈ ${nf(o.hp*(1-k.A),1)} h de parada por fallas; registraste ${nf(num(e.oee.pf),1)} h.</p>
+    <div class="bars">${bar('Capacidad teórica',o.cap,'var(--s1)')}${bar('Pérdida por paradas',o.cap*(1-o.D),'var(--crit)')}${bar('Pérdida por velocidad',o.cap*o.D*Math.max(0,1-o.R),'var(--warn)')}${bar('Pérdida por defectos',o.cap*o.D*o.R*(1-o.Q),'var(--s2)')}${bar('Capacidad efectiva',o.eff,'var(--good)')}</div></div>
+    <div class="card"><h4>Recomendación</h4>${recHTML(recs(e,c).filter(r=>r[0]==='OEE'))}</div>`);}
+function renderPrio(e,c){const m=e.rcm.map((r,j)=>({n:j+1,name:r.modo||'Modo '+(j+1),S:sod(r.S),O:sod(r.O),...c.rc[j]}));
+  out('sum-prio',`<span><b>${m.filter(x=>x.npr>=200).length}</b> modos P1</span>`);
+  out('prioMx',matriz(m));
+  out('prioTbl','<table><thead><tr><th>Orden</th><th>Modo de falla</th><th class="num">NPR</th><th>Prioridad</th><th>Tarea RCM</th><th>Plazo</th></tr></thead><tbody>'+[...m].sort((a,b)=>b.npr-a.npr).map((r,i)=>`<tr><td class="num idx">${i+1}</td><td>${esc(r.name)} <span class="muted">(#${r.n})</span></td><td class="num">${r.npr}</td><td>${pc(r.cr.c,PRI[r.cr.c][0]+' · '+r.cr.t)}</td><td>${TAREAS[r.t].t}</td><td>${PRI[r.cr.c][2]}</td></tr>`).join('')+'</tbody></table>');}
+const CFLEG='<div class="cf-leg"><span><i class="sw" style="background:var(--s2)"></i>Egresos (flecha hacia abajo)</span><span><i class="sw" style="background:var(--s1)"></i>Ingreso: valor de reventa (hacia arriba)</span><span data-out="cfH"></span></div>';
+function cfArr(X,ya,yb,col){const d=yb>ya?1:-1;return `<line x1="${X}" y1="${ya}" x2="${X}" y2="${yb-d*7}" style="stroke:${col}" stroke-width="3"/><polygon points="${X-6},${yb-d*9} ${X+6},${yb-d*9} ${X},${yb}" style="fill:${col}"/>`;}
+function cfStack(el,e,c,h,kind){
+  if(!el) return; const ec=c.ec;
+  if(!ec.ok||h<1||h>ec.rows.length){el.innerHTML='<p class="hint" style="padding:12px">Ingresa la inversión y los costos por año.</p>';return;}
+  const F=e.econ.filas,r=ec.rows[h-1],I0=num(e.econ.I);
+  const orig=[[I0,0],...F.slice(0,h).map((f,j)=>[num(f.O)+num(f.M),j===h-1?num(f.T):0])];
+  const uni=v=>[[0,0],...Array(h).fill([v,0])];
+  const L=kind==='can'?[['Flujo original (valores nominales)',orig],['CAN: costo anual uniforme = '+money(r.can)+' por año',uni(r.can)]]
+   :[['Flujo original',orig],['Valor presente de todos los costos en el año 0 = '+money(r.vp),[[r.vp,0],...Array(h).fill([0,0])]],['CAE: anualidad uniforme = '+money(r.cae)+' por año (VP × FRC)',uni(r.cae)]];
+  const W=Math.round(clamp(el.clientWidth>0?el.clientWidth-18:900,560,1300)),x0=46,x1=W-34,xs=j=>x0+(x1-x0)*j/h,sh=v=>v>=1000?nf(v/1000,v<10000?1:0)+' mil':fint(v);
+  let y=0,g='';
+  L.forEach(([lb,a])=>{
+    const mx=Math.max(1,...a.map(v=>Math.max(v[0],v[1]))),sc=44/mx;
+    const U=Math.max(0,...a.map(v=>v[1]?Math.max(10,v[1]*sc):0)),D=Math.max(0,...a.map(v=>v[0]?Math.max(10,v[0]*sc):0));
+    const y0=y+26+(U?U+16:0);
+    g+=`<text x="${x0-24}" y="${y+14}" class="cf-lb">${esc(lb)}</text><line x1="${x0-24}" y1="${y0}" x2="${x1+22}" y2="${y0}" style="stroke:var(--ink-2)" stroke-width="1.5"/>`;
+    a.forEach((v,j)=>{const X=xs(j); g+=`<text x="${X+6}" y="${y0-6}" class="cf-yr">${j}</text>`;
+      if(v[0]){const l=Math.max(10,v[0]*sc); g+=cfArr(X,y0+2,y0+2+l,'var(--s2)')+`<text x="${X}" y="${y0+l+18}" text-anchor="middle" class="cf-lb">−${sh(v[0])}</text>`;}
+      if(v[1]){const l=Math.max(10,v[1]*sc); g+=cfArr(X,y0-2,y0-2-l,'var(--s1)')+`<text x="${X}" y="${y0-l-8}" text-anchor="middle" class="cf-lb">+${sh(v[1])}</text>`;}});
+    y=y0+(D?D+26:14)+10;});
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${y}" width="${W}" height="${y}" role="img" aria-label="Diagrama de flujo de caja del ${kind==='can'?'CAN':'CAE'} para ${h} años">${g}</svg>`;}
+function renderRes(){
+  const p=$('#panel'); p.setAttribute('aria-labelledby','tab-'+state.equipos.length);
+  Object.values(charts).forEach(ch=>{try{ch.destroy();}catch(x){}}); charts={};
+  const blk=(eb,t,d,b)=>`<section class="block"><div class="block-head"><div><p class="eyebrow">${eb}</p><h3>${t}</h3><p class="desc">${d}</p></div></div>${b}</section>`;
+  p.innerHTML=blk('Estado de la planta','Resumen de los equipos','Semáforo según los criterios de referencia. Selecciona un equipo para ver su detalle.','<div class="tbl-wrap" data-out="rTabla"></div><p class="hint" style="margin-top:8px">Disponibilidad: rojo ≤ '+state.th.a2+' %, amarillo '+state.th.a2+'–'+state.th.a1+' %, verde &gt; '+state.th.a1+' %. MTBF: rojo ≤ 120 h, amarillo 120–500 h, verde &gt; 500 h. OEE: rojo &lt; 65 %, amarillo 65–85 %, verde ≥ 85 %.</p>')
+   +blk('Indicadores','Recomendaciones por indicador','Cada indicador tiene al menos una acción sugerida, según su semáforo.','<div class="g3" data-out="rRec"></div>')
+   +blk('Costos','CAN y CAE comparativo','Costo anual de cada equipo si se usa n años y se repone al final. Cada equipo usa su tasa i (paso 1 de su vida económica).',`<div class="params" style="max-width:240px;margin-bottom:12px">${fld('Vida útil n (años)','r-n','nCmp',state.nCmp||5,{num:1,min:1,step:1})}</div><div class="tbl-wrap" data-out="rCmp"></div>`)
+   +blk('Priorización','Cuadro de prioridades','Primero el cuadro teórico y luego la prioridad de intervención de cada equipo. El detalle por modo de falla está en la pestaña de cada equipo.',`<div class="grid-2"><div data-out="rPri1" class="stack"></div><div class="card"><h4>Matriz teórica S × O</h4>${matriz([])}</div></div><h4 style="font-family:var(--f-display);font-size:20px;margin:18px 0 8px">Prioridad de intervención por equipo</h4><div class="tbl-wrap" data-out="rPri2"></div><p class="hint" style="margin-top:8px">Puntos: 2 por rojo y 1 por amarillo en disponibilidad, MTBF y OEE; fase (desgaste 2, rodaje 1); modos P1 (máx. 2); vida económica cumplida (2). Alta ≥ 7, media 4–6, baja &lt; 4.</p>`);
+  refresh();}
+function renderResumen(all){
+  const E=state.equipos, n=Math.max(1,state.nCmp||5);
+  out('rTabla',`<table style="min-width:1300px"><thead><tr><th>Equipo</th><th class="num">Operación (h)</th><th class="num">Tiempo de fallas (h)</th><th class="num">N.° fallas</th><th>MTBF</th><th class="num">MTTR (h)</th><th>Mantenibilidad</th><th>Disponibilidad</th><th class="num">λ (por 1 000 h)</th><th>OEE</th><th>Fase</th><th>Vida económica</th><th class="num">Modos P1</th><th>Prioridad</th></tr></thead><tbody>${E.map((e,i)=>{const c=all[i],k=c.k,f=FASES[c.bt.fase],q=prioM(e,c);
+   return `<tr><td><span class="tab-thumb" style="width:56px;height:38px;display:inline-grid;vertical-align:middle;margin-right:8px">${imgHTML(e)}</span><button type="button" class="comp-name" data-tab="${i}">${esc(e.nombre)}</button></td><td class="num">${k.has?nf(k.sTBF,1):'—'}</td><td class="num">${k.has?nf(k.sTTR,1):'—'}</td><td class="num">${k.has?k.n:'—'}</td><td>${pc(mtbfSt(k.mtbf),nf(k.mtbf,0)+' h')}</td><td class="num">${nf(k.mttr,1)}</td><td>${pc(k.M>=0.8?'good':k.M>=0.5?'warn':'crit',nf(k.M*100,1)+' %')}</td><td>${pc(aStatus(k.A).c,nf(k.A*100,1)+' %')}</td><td class="num">${nf(k.lam*1000,2)}</td><td>${pc(oeeSt(c.o.E),nf(c.o.E*100,1)+' %')}</td><td>${pc(f.c,f.t.split(' (')[0])}</td><td>${c.ec.ok?`CAN año ${c.ec.rows[c.ec.mCAN].n} · CAE año ${c.ec.rows[c.ec.mCAE].n}`:'—'}</td><td class="num">${c.rc.filter(r=>r.npr>=200).length}</td><td>${pc(q.l,q.s+' pts')}</td></tr>`;}).join('')}</tbody></table>`);
+  out('rRec',E.map((e,i)=>`<div class="card"><h4>${esc(e.nombre)}</h4>${recHTML(recs(e,all[i]))}</div>`).join(''));
+  const R=E.map((e,i)=>{const rw=all[i].ec.rows,m=Math.min(n,rw.length);return {e,r:rw[m-1],m,i:num(e.econ.i)};}).filter(x=>x.r);
+  const bi=R.reduce((b,x,j)=>x.r.cae<R[b].r.cae?j:b,0);
+  out('rCmp',R.length?`<table><thead><tr><th>Equipo</th><th class="num">Tasa i (%)</th><th class="num">n (años)</th><th class="num">CAN (S/ por año)</th><th class="num">CAE (S/ por año)</th></tr></thead><tbody>${R.map((x,j)=>`<tr${j===bi?' class="is-min"':''}><td>${esc(x.e.nombre)}</td><td class="num">${nf(x.i,2)}</td><td class="num">${x.m}</td><td class="num">${fint(x.r.can)}</td><td class="num"><b>${fint(x.r.cae)}</b>${j===bi?'<span class="tag-min">menor CAE</span>':''}</td></tr>`).join('')}</tbody></table>
+   <div class="callout" style="margin-top:12px">${ICON.money}<div><p>A ${n} años, el menor costo anual equivalente es el de <b>${esc(R[bi].e.nombre)}</b> (${money(R[bi].r.cae)} por año). El CAE decide porque considera el valor del dinero en el tiempo.</p>${new Set(R.map(x=>x.i)).size>1?'<p>Las tasas son distintas: para decidir entre equipos conviene usar la misma tasa (el costo de capital de la empresa).</p>':''}<p>Los diagramas de flujo de caja de cada equipo están en su vida económica, pasos 3 y 4.</p></div></div>`:'');
+  out('rPri1','<div class="tbl-wrap"><table><thead><tr><th>Prioridad</th><th>NPR</th><th>Estrategia</th><th>Plazo</th></tr></thead><tbody>'+[['crit','≥ 200','Tarea a condición o rediseño; búsqueda de fallas si es oculta'],['warn','100–199','Reacondicionar o sustituir cíclicamente'],['good','&lt; 100','Correr hasta la falla o inspección de rutina']].map(([c,r,t])=>`<tr><td>${pc(c,PRI[c][0]+' · '+PRI[c][1])}</td><td class="mono">${r}</td><td>${t}</td><td>${PRI[c][2]}</td></tr>`).join('')+'</tbody></table></div>');
+  const acc={crit:'Intervenir primero: bajar paradas y ejecutar los modos P1.',warn:'Planificar mejoras en 30 días y vigilar los indicadores en rojo.',good:'Mantener el plan y monitorear.'};
+  out('rPri2','<table><thead><tr><th class="num">Orden</th><th>Equipo</th><th class="num">Puntaje (0–12)</th><th>Prioridad</th><th>Acción sugerida</th></tr></thead><tbody>'+E.map((e,i)=>({e,q:prioM(e,all[i])})).sort((a,b)=>b.q.s-a.q.s).map((x,j)=>`<tr><td class="num idx">${j+1}</td><td>${esc(x.e.nombre)}</td><td class="num">${x.q.s}</td><td>${pc(x.q.l,{crit:'Alta',warn:'Media',good:'Baja'}[x.q.l])}</td><td>${acc[x.q.l]}</td></tr>`).join('')+'</tbody></table>');}
+
+let delAsk=-1;
+function newEq(n){const k=n+1;
+  return {kov:{},kx:[],base:{},nombre:'Equipo '+k,codigo:'EQ-'+String(k).padStart(2,'0'),area:'Datos de ejemplo: reemplázalos',tipo:TIPOS[n%TIPOS.length][0],foto:null,edad:2,horasAnio:4000,tMision:100,tRep:8,
+   fallas:[{modo:'Falla 1',tbf:300,ttr:6,costo:800},{modo:'Falla 2',tbf:260,ttr:8,costo:1200},{modo:'Falla 3',tbf:340,ttr:5,costo:600}],
+   econ:{I:50000,i:10,filas:filas([40000,34000,29000,25000,21500,18500],[5000,5300,5700,6200,6800,7500],[1500,2200,3100,4200,5500,7000])},
+   banera:{tr:1500,td:20000,b1:0.5,b3:4},
+   rcm:[{funcion:'',falla:'',modo:'Falla 1',efecto:'',S:6,O:5,D:5,cons:'operacional',accion:''}],
+   oee:{hp:176,pf:8,ps:8,ti:10,pr:1400,df:40,un:'piezas'}};}
+/* ---------- Eventos ---------- */
+function selectTab(i,focus){state.cur=i; save(); renderPanel(); if(focus){const t=$('#tab-'+i); if(t) t.focus();}}
+function toggleAcc(id){
+  state.open=state.open===id?null:id; save();
+  $$('.acc-item').forEach(it=>{
+    const op=it.id==='sec-'+state.open;
+    it.classList.toggle('is-open',op);
+    const b=$('.acc-btn',it); if(b) b.setAttribute('aria-expanded',String(op));
+    const body=$('.acc-body',it); if(body) body.hidden=!op;
+  });
+  if(!state.open) return;
+  const it=$('#sec-'+state.open), body=$('.acc-body',it);
+  $$('textarea',body).forEach(grow);
+  resizeIn(body);
+  if(state.open==='econ') refresh();
+  const r=it.getBoundingClientRect();
+  if(r.top<0||r.top>innerHeight*0.55) it.scrollIntoView({behavior:smooth(),block:'start'});
+}
+function setStep(n){
+  state.step=clamp(n,1,5); save();
+  $$('.flow-step').forEach(b=>{if(+b.dataset.step===state.step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');});
+  $$('.flow-panel').forEach(p=>{p.hidden=+p.dataset.panel!==state.step;});
+  const pv=$('[data-act="step-prev"]'), nx=$('[data-act="step-next"]');
+  if(pv) pv.disabled=state.step<=1; if(nx) nx.disabled=state.step>=5;
+  const p=$(`.flow-panel[data-panel="${state.step}"]`);
+  resizeIn(p);
+  refresh();
+  const fl=$('.flow'); if(fl){const r=fl.getBoundingClientRect(); if(r.top<0) fl.scrollIntoView({behavior:smooth(),block:'start'});}
+}
+document.addEventListener('click',ev=>{
+  const tab=ev.target.closest('[data-tab]');
+  if(tab){const i=+tab.dataset.tab; if(i!==state.cur) selectTab(i,tab.classList.contains('tab')); if(tab.classList.contains('comp-name')) $('#tabs').scrollIntoView({behavior:smooth(),block:'start'}); return;}
+  const acc=ev.target.closest('[data-acc]');
+  if(acc){toggleAcc(acc.dataset.acc); return;}
+  const stp=ev.target.closest('[data-step]');
+  if(stp){setStep(+stp.dataset.step); return;}
+  const b=ev.target.closest('[data-act]'); if(!b) return;
+  const e=eq(), act=b.dataset.act, idx=+b.dataset.i;
+  if(act==='reset-ask'){resetAsk=true; renderReset(); return;}
+  if(act==='reset-no'){resetAsk=false; renderReset(); return;}
+  if(act==='reset-yes'){const cur=state.cur, op=state.open, st=state.step; state=clone(DEFAULT); norm(); state.cur=Math.min(cur,state.equipos.length); state.open=op; state.step=st; resetAsk=false; renderReset(); applyStatic(); renderLegend(); save(); renderPanel(); return;}
+  if(act==='step-prev'){setStep(state.step-1); return;}
+  if(act==='step-next'){setStep(state.step+1); return;}
+  if(act==='add-eq'){if(state.equipos.length>=8) return; state.equipos.push(newEq(state.equipos.length)); state.cur=state.equipos.length-1; save(); renderPanel(); $('#tabs').scrollIntoView({behavior:smooth(),block:'start'}); return;}
+  if(act==='del-eq'){if(state.equipos.length<2) return; if(delAsk!==state.cur){delAsk=state.cur; b.innerHTML=ICON.x+' ¿Seguro? Clic para eliminar'; b.classList.add('btn-accent'); return;} state.equipos.splice(state.cur,1); state.cur=Math.min(state.cur,state.equipos.length-1); delAsk=-1; save(); renderPanel(); return;}
+  if(act==='h-auto'){e.econ.h=null; save(); refresh(); return;}
+  if(act==='add-falla') e.fallas.push({modo:'',tbf:'',ttr:'',costo:''});
+  else if(act==='del-falla') e.fallas.splice(idx,1);
+  else if(act==='add-anio'){const l=e.econ.filas[e.econ.filas.length-1]||{T:num(e.econ.I),O:0,M:0}; e.econ.filas.push({T:Math.round(num(l.T)*0.88/100)*100,O:Math.round(num(l.O)*1.08/100)*100,M:Math.round(num(l.M)*1.2/100)*100});}
+  else if(act==='del-anio'){if(e.econ.filas.length>2) e.econ.filas.pop();}
+  else if(act==='add-rcm') e.rcm.push({funcion:'',falla:'',modo:'',efecto:'',S:5,O:5,D:5,cons:'operacional',accion:''});
+  else if(act==='del-rcm') e.rcm.splice(idx,1);
+  else if(act==='quitar-foto') e.foto=null;
+  else if(act==='kpi-auto') delete e.kov[b.dataset.key];
+  else if(act==='base-auto') delete e.base[b.dataset.key];
+  else if(act==='add-kx') e.kx.push({l:'Nuevo indicador',v:'',u:'',s:''});
+  else if(act==='del-kx') e.kx.splice(idx,1);
+  else return;
+  save(); renderPanel();
+});
+document.addEventListener('keydown',ev=>{
+  const t=ev.target.closest&&ev.target.closest('.tab'); if(!t) return;
+  const n=state.equipos.length+1; const i=+t.dataset.tab;
+  if(ev.key==='ArrowRight'||ev.key==='ArrowDown'){ev.preventDefault(); selectTab((i+1)%n,true);}
+  else if(ev.key==='ArrowLeft'||ev.key==='ArrowUp'){ev.preventDefault(); selectTab((i-1+n)%n,true);}
+  else if(ev.key==='Home'){ev.preventDefault(); selectTab(0,true);}
+  else if(ev.key==='End'){ev.preventDefault(); selectTab(n-1,true);}
+});
+$('#panel').addEventListener('input',ev=>{
+  const el=ev.target, k=el.dataset&&el.dataset.k; if(!k) return;
+  let v=el.value; if(el.dataset.type==='num') v=(el.value===''?'':num(el.value));
+  if(k==='nCmp'){state.nCmp=Math.max(1,Math.round(num(el.value))||1); save(); refresh(); return;}
+  setPath(eq(),k,v);
+  if(el.tagName==='TEXTAREA') grow(el);
+  if(k==='tipo'&&!eq().foto){$('#eqImg').innerHTML=imgHTML(eq());}
+  save(); refresh();
+});
+$('#panel').addEventListener('change',ev=>{
+  const el=ev.target; if(el.id!=='f-foto'||!el.files||!el.files[0]) return;
+  const file=el.files[0], msg=$('#fotoMsg');
+  if(!/^image\//.test(file.type)){msg.textContent='El archivo no es una imagen. Elige un JPG, PNG o WebP.'; return;}
+  const rd=new FileReader();
+  rd.onload=()=>{const img=new Image(); img.onload=()=>{
+      const max=900, s=Math.min(1,max/Math.max(img.width,img.height)); const cv=document.createElement('canvas');
+      cv.width=Math.round(img.width*s); cv.height=Math.round(img.height*s); cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      let data; try{data=cv.toDataURL('image/jpeg',0.85);}catch(e){data=rd.result;}
+      eq().foto=data; save(); renderPanel();};
+    img.onerror=()=>{msg.textContent='No se pudo leer la imagen. Prueba con otro archivo.';};
+    img.src=rd.result;};
+  rd.onerror=()=>{msg.textContent='No se pudo leer el archivo.';};
+  rd.readAsDataURL(file);
+});
+document.addEventListener('input',ev=>{
+  const el=ev.target, d=el.dataset; if(!d) return;
+  if(d.ed){state.lbl[d.ed]=el.textContent; save(); return;}
+  if(d.th){if(el.value==='') return; state.th[d.th]=clamp(num(el.value),0,100); const y=$('#thY'); if(y) y.textContent=state.th.a2+'–'+state.th.a1; save(); refresh();}
+});
+document.addEventListener('keydown',ev=>{const d=ev.target.dataset; if(ev.key==='Enter'&&d&&d.ed){ev.preventDefault(); ev.target.blur();}},true);
+document.addEventListener('paste',ev=>{const d=ev.target.dataset; if(d&&d.ed){ev.preventDefault(); document.execCommand('insertText',false,((ev.clipboardData&&ev.clipboardData.getData('text/plain'))||'').replace(/\s+/g,' '));}});
+function remount(){if(document.getElementById('cRel')){mountCharts(); refresh();}}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',remount);}catch(e){}
+new MutationObserver(remount).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+let rz=null, lastW=window.innerWidth;
+window.addEventListener('resize',()=>{clearTimeout(rz); rz=setTimeout(()=>{
+  $$('#panel textarea').forEach(t=>{if(t.offsetParent) grow(t);});
+  if(window.innerWidth!==lastW){lastW=window.innerWidth; if(state.open==='econ'&&state.step===2) refresh();}
+},150);});
+
+/* ---------- Inicio ---------- */
+if(hasChart()){Chart.register(refPlugin,zonePlugin,minPlugin);}
+renderReset();
+renderPanel();
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(remount);
+})();
+</script>
+
+</body>
+</html>
